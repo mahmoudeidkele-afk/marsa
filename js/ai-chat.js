@@ -10,7 +10,6 @@
 
   const UI = window.MarsaUI;
   const CONFIG_KEY = "marsa_chat_config_v1";
-  const TEST_BUILD = Boolean(window.MARSA_TEST_BUILD);
   const HISTORY_KEY = "marsa_chat_history_v1";
   const MAX_HISTORY = 30;
 
@@ -97,14 +96,6 @@
 
   function loadConfig() {
     const saved = readJSON(CONFIG_KEY, null) || window.MARSA_AI_DEFAULT || {};
-    if (TEST_BUILD) {
-      return {
-        provider: PROVIDERS[saved.provider] ? saved.provider : "gemini",
-        endpoint: "",
-        model: "",
-        key: ""
-      };
-    }
     const provider = PROVIDERS[saved.provider] ? saved.provider : "deepseek";
     const preset = PROVIDERS[provider];
     return {
@@ -115,20 +106,6 @@
     };
   }
 
-  function forgetStoredKey() {
-    if (!TEST_BUILD) return;
-    try {
-      const saved = readJSON(CONFIG_KEY, null);
-      if (saved && (saved.key || saved.apiKey || saved.token)) {
-        delete saved.key;
-        delete saved.apiKey;
-        delete saved.token;
-        writeJSON(CONFIG_KEY, saved);
-      }
-    } catch (error) {
-      /* ignore */
-    }
-  }
 
   function saveConfig(patch) {
     state.config = Object.assign({}, state.config, patch || {});
@@ -211,12 +188,90 @@
 
   /* ---------- streaming ---------- */
 
+  function readDailyState() {
+    try {
+      const raw = window.localStorage.getItem("marsa_daily_v1");
+      const parsed = raw ? JSON.parse(raw) : null;
+      if (!parsed || typeof parsed !== "object") return null;
+      const today = new Date();
+      const key = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+      const taken = Array.isArray(parsed.taken && parsed.taken[key]) ? parsed.taken[key] : [];
+      return {
+        shop: Array.isArray(parsed.shop) ? parsed.shop : [],
+        meds: Array.isArray(parsed.meds) ? parsed.meds : [],
+        exams: Array.isArray(parsed.exams) ? parsed.exams : [],
+        taken: taken
+      };
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function daysLeft(dateString) {
+    if (!dateString) return null;
+    const target = new Date(`${dateString}T00:00:00`);
+    if (Number.isNaN(target.getTime())) return null;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return Math.round((target.getTime() - today.getTime()) / 86400000);
+  }
+
+  function dayContext() {
+    const lines = [];
+    try {
+      const store = window.MarsaStore;
+      const tasks = store && store.todayTasks ? store.todayTasks() : [];
+      if (tasks.length) {
+        lines.push("مهام النهاردة: " + tasks.slice(0, 8).map((task) => {
+          const time = String(task.at || "").slice(11, 16);
+          return `${task.text}${time ? ` (${time})` : ""}${task.done ? " ✓" : ""}`;
+        }).join(" • "));
+      }
+      const daily = readDailyState();
+      if (daily) {
+        if (daily.meds.length) {
+          lines.push("الأدوية: " + daily.meds.slice(0, 6).map((med) => {
+            const slots = (med.times || []).map((time) => `${time}${daily.taken.indexOf(`${med.id}@${time}`) >= 0 ? " ✓" : ""}`);
+            return `${med.name}${med.dose ? ` — ${med.dose}` : ""}${slots.length ? ` [${slots.join(", ")}]` : ""}`;
+          }).join(" • "));
+        }
+        if (daily.exams.length) {
+          lines.push("الامتحانات: " + daily.exams.slice(0, 6).map((exam) => {
+            const days = daysLeft(exam.date);
+            return `${exam.title} — ${exam.date}${exam.time ? ` ${exam.time}` : ""}${days === null ? "" : days >= 0 ? ` (باقي ${days} يوم)` : " (فات)"}`;
+          }).join(" • "));
+        }
+        const openShop = daily.shop.filter((item) => !item.done);
+        if (openShop.length) {
+          const total = openShop.reduce((sum, item) => sum + (Number(item.price) || 0) * (Number(item.qty) || 1), 0);
+          lines.push("قايمة المشتريات: " + openShop.slice(0, 10).map((item) => `${item.label}${item.qty > 1 ? ` ×${item.qty}` : ""}`).join(" • ") + ` — التقدير ${total} جنيه`);
+        }
+      }
+      const notes = (store && store.state && store.state.notes) || [];
+      if (notes.length) {
+        lines.push("آخر الملاحظات: " + notes.slice(0, 4).map((note) => String(note.title || note.body || "").slice(0, 60)).join(" • "));
+      }
+      const life = window.MarsaLifeStore;
+      const journal = (life && life.state && life.state.journal) || [];
+      if (journal.length) {
+        lines.push("آخر يوميات: " + journal.slice(0, 2).map((entry) => String(entry.body || "").slice(0, 70)).join(" • "));
+      }
+    } catch (error) {
+      return "";
+    }
+    if (!lines.length) return "";
+    return "سياق من جهازها (بيانات محلية، استخدميه تساعديها في يومها، ومتقوليهوش كأنك بتراقبيها):\n" + lines.join("\n");
+  }
+
   async function streamReply(chat, onDelta) {
     const config = state.config;
     const history = chat.messages
       .filter((message) => !message.pending && String(message.content || "").trim())
       .map((message) => ({ role: message.role, content: message.content }));
-    const messages = [{ role: "system", content: SYSTEM_PROMPT }].concat(history);
+    const context = dayContext();
+    const messages = [{ role: "system", content: SYSTEM_PROMPT }];
+    if (context) messages.push({ role: "system", content: context });
+    messages.push.apply(messages, history);
 
     state.controller = new AbortController();
     const response = await fetch(endpointFor(config), {
@@ -292,10 +347,6 @@
   }
 
   async function send(text) {
-    if (TEST_BUILD) {
-      UI.toast("الشات الخارجي مقفول في نسخة الاختبار.", "warning");
-      return;
-    }
     const content = String(text || "").trim();
     if (!content || state.streaming) return;
     if (!configured()) {
@@ -339,21 +390,6 @@
   /* ---------- settings ---------- */
 
   function openSettings() {
-    if (TEST_BUILD) {
-      UI.openModal({
-        eyebrow: "إعدادات المساعد",
-        title: "الشات مش متاح في نسخة الاختبار",
-        size: "narrow",
-        body: `
-          <p class="chat-note">${UI.icon("lock")} النسخة دي للتجربة المحلية، فمفيش فيها شات خارجي ومفيش مكان لإدخال مفتاح. كل بياناتك التانية (الملاحظات، المحتوى، التذكيرات، اليوميات) شغالة عادي.</p>
-          <p class="chat-note">لو حبيتي تفعّلي المساعد بعدين، بيتم بمفتاح خاص بيكِ على جهازك، ومش بيتحفظ ولا بيتصدّر في أي نسخة احتياطية.</p>
-          <div class="modal-actions">
-            <button class="btn btn-primary" type="button" data-close-modal>تمام</button>
-          </div>
-        `
-      });
-      return;
-    }
     const config = state.config;
     const preset = PROVIDERS[config.provider] || PROVIDERS.deepseek;
     UI.openModal({
@@ -523,7 +559,7 @@
             <span class="eyebrow eyebrow-teal">مساعد مَرْسَى</span>
             <h1>اسألي أي حاجة في دراستك.</h1>
             <p class="chat-status ${configured() ? "is-on" : "is-off"}">
-              ${TEST_BUILD ? `${UI.icon("lock")} مقفول في نسخة الاختبار` : configured() ? `${UI.icon("check")} متصل بـ ${UI.escapeHTML(providerLabel)} • ${UI.escapeHTML(config.model)}` : `${UI.icon("key")} محتاج مفتاح API الأول`}
+              ${configured() ? `${UI.icon("check")} متصل بـ ${UI.escapeHTML(providerLabel)} • ${UI.escapeHTML(config.model)}` : `${UI.icon("key")} محتاج مفتاح API الأول`}
             </p>
           </div>
           <div class="chat-head-actions">
@@ -532,16 +568,7 @@
           </div>
         </header>
 
-        ${TEST_BUILD ? `
-          <div class="chat-banner">
-            ${UI.icon("lock")}
-            <div>
-              <strong>المساعد الخارجي مقفول في نسخة الاختبار.</strong>
-              <p>مفيش أي مفتاح بيتقبل أو بيتخزن أو بيتصدّر هنا. باقي التطبيق شغال عادي وكل بياناتك محفوظة على جهازك.</p>
-            </div>
-            <button class="btn btn-ghost btn-sm" type="button" data-chat-settings>ليه؟</button>
-          </div>
-        ` : configured() ? "" : `
+        ${configured() ? "" : `
           <div class="chat-banner">
             ${UI.icon("key")}
             <div>
@@ -672,7 +699,6 @@
     });
   }
 
-  forgetStoredKey();
 
   window.MarsaPages.chat = { render, mount };
   window.MarsaChat = { send, openSettings, config: () => state.config, chats: () => state.chats };

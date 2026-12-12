@@ -7,13 +7,10 @@
    ============================================================ */
 (function () {
   "use strict";
-  /* نسخة الاختبار: الشات الخارجي مقفول، ومفيش أي مفتاح بيتقبل أو بيتخزن. */
-  window.MARSA_TEST_BUILD = true;
-
   window.MARSA_AI_DEFAULT = {
-    provider: "gemini",
-    endpoint: "https://generativelanguage.googleapis.com/v1beta/openai",
-    model: "gemini-flash-lite-latest",
+    provider: "deepseek",
+    endpoint: "https://api.deepseek.com",
+    model: "deepseek-chat",
     key: ""
   };
 })();

@@ -1000,6 +1000,34 @@
     UI.setupReveal(fresh);
   }
 
+  function snapshot() {
+    load();
+    const taken = takenMap();
+    return {
+      tasks: (function () {
+        try {
+          return (window.MarsaStore && window.MarsaStore.todayTasks ? window.MarsaStore.todayTasks() : []).map((task) => ({
+            text: task.text,
+            done: Boolean(task.done),
+            at: String(task.at || "").slice(11, 16)
+          }));
+        } catch (error) {
+          return [];
+        }
+      })(),
+      meds: state.meds.map((med) => ({
+        name: med.name,
+        dose: med.dose || "",
+        times: (med.times || []).map((time) => ({ time: time, taken: taken.indexOf(`${med.id}@${time}`) >= 0 }))
+      })),
+      exams: state.exams.map((exam) => ({ title: exam.title, date: exam.date, time: exam.time || "", days: daysUntil(exam.date) })),
+      shop: state.shop.map((item) => ({ label: item.label, qty: item.qty || 1, price: Number(item.price) || 0, done: Boolean(item.done) })),
+      shopTotal: shopTotal()
+    };
+  }
+
+  window.MarsaDaily = { snapshot: snapshot };
+
   window.MarsaPages = window.MarsaPages || {};
   window.MarsaPages.daily = { render, mount };
 })();

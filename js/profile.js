@@ -113,6 +113,11 @@
   }
 
   function maybeFirstRun() {
+    const dialog = document.getElementById("app-modal");
+    if (dialog && dialog.open) {
+      window.setTimeout(maybeFirstRun, 4000);
+      return;
+    }
     let seen = false;
     try {
       seen = Boolean(window.localStorage.getItem(KEY));
