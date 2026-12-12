@@ -866,15 +866,16 @@ html[data-theme="night"] .lf-advice-result {
 }
 
 .lf-budget-input {
-  width: 5.6rem;
-  padding: 4px 6px;
-  font-size: 0.74rem;
+  width: 4.4rem;
+  padding: 4px 5px;
+  font-size: 0.72rem;
 }
 
 .lf-budget-diff {
   color: var(--ink-soft);
   font-variant-numeric: tabular-nums;
-  min-width: 3.4rem;
+  min-width: 3.6rem;
+  white-space: nowrap;
   text-align: end;
 }
 
@@ -964,4 +965,35 @@ html[data-theme="night"] .lf-entry {
 
 .lf-anatomy .btn {
   justify-self: start;
+}
+
+/* الجدول لازم يدخل في عرض الموبايل من غير قص */
+@media (max-width: 460px) {
+  .lf-budget {
+    table-layout: fixed;
+  }
+
+  .lf-budget th,
+  .lf-budget td {
+    padding: 3px 4px;
+    font-size: 0.7rem;
+  }
+
+  .lf-budget th[scope="row"] {
+    width: auto;
+    max-width: 7.2rem;
+    overflow-wrap: anywhere;
+  }
+
+  .lf-budget-input {
+    width: 100%;
+    min-width: 0;
+    font-size: 0.7rem;
+    padding: 4px;
+  }
+
+  .lf-budget-diff {
+    min-width: 3.4rem;
+    font-size: 0.68rem;
+  }
 }

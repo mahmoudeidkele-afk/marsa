@@ -633,7 +633,7 @@
           <td><input class="input lf-budget-input" type="number" inputmode="decimal" min="0" step="50"
             value="${attr(row.actual === 0 || row.actual ? row.actual : "")}"
             data-lf-budget="${attr(row.id)}:actual" aria-label="الفعلية ${attr(row.label)}"></td>
-          <td class="lf-budget-diff ${diff > 0 ? "is-over" : ""}">${diff ? esc((diff > 0 ? "+" : "−") + UI.formatNumber(Math.abs(Math.round(diff)))) : "—"}</td>
+          <td class="lf-budget-diff ${diff > 0 ? "is-over" : ""}">${diff ? `<bdi dir="ltr">${esc((diff > 0 ? "+" : "−") + UI.formatNumber(Math.abs(Math.round(diff))))}</bdi>` : "—"}</td>
         </tr>`;
       })
       .join("");
