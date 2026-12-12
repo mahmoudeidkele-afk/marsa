@@ -10,6 +10,7 @@
     home: { title: "مَرْسَى — مساحة هادئة" },
     today: { title: "اليوم والتقويم — مَرْسَى" },
     daily: { title: "يومي — مَرْسَى" },
+    life: { title: "حياتي — مَرْسَى" },
     nursing: { title: "ركن التمريض — مَرْسَى" },
     quran: { title: "القرآن والأدعية — مَرْسَى" },
     sea: { title: "البحر والسفر — مَرْسَى" },
@@ -34,6 +35,7 @@
       "js/safe-trip.js?v=1.1.9"
     ],
     daily: ["js/daily.js?v=3.0.0"],
+    life: ["js/life.js?v=3.1.0"],
     nursing: ["js/nursing.js?v=1.1.9"],
     quran: ["js/quran.js?v=1.1.9"],
     sea: ["js/sea.js?v=1.1.9"],

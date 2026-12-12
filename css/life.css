@@ -1,0 +1,931 @@
+/* ============================================================
+   Marsa — «حياتي» page styles
+   Sections that grow with you: outfits, makeup, marriage prep,
+   spending, memories, intentions and reading.
+   ============================================================ */
+
+.lf-page {
+  display: grid;
+  gap: 18px;
+  padding-bottom: 40px;
+}
+
+/* ---------- hero ---------- */
+
+.lf-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 22px 20px 20px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(circle at 90% 4%, rgba(231, 207, 159, 0.36), transparent 48%),
+    linear-gradient(150deg, #f7f3ea, #fdfbf6);
+  box-shadow: var(--shadow-soft);
+}
+
+.lf-hero h1 {
+  margin: 6px 0 8px;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  line-height: 1.1;
+  color: var(--teal-deep);
+}
+
+.lf-hero h1 span {
+  color: var(--coral);
+}
+
+.lf-hero p {
+  margin: 0;
+  max-width: 52ch;
+  color: var(--ink-soft);
+  font-size: 0.84rem;
+  line-height: 1.85;
+}
+
+.lf-hero-glow {
+  position: absolute;
+  inset-inline-end: -46px;
+  top: -54px;
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(127, 202, 194, 0.34), transparent 68%);
+  pointer-events: none;
+}
+
+.lf-customize {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--teal-deep);
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.lf-customize:hover {
+  background: #fff;
+  border-color: rgba(47, 107, 102, 0.34);
+}
+
+.lf-customize .icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* ---------- section shell ---------- */
+
+.lf-sec {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+}
+
+.lf-sec-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.lf-sec-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  border-radius: 14px;
+  background: rgba(127, 202, 194, 0.18);
+  color: var(--teal-deep);
+}
+
+.lf-sec-icon .icon {
+  width: 19px;
+  height: 19px;
+}
+
+.lf-sec-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.lf-sec-copy h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  color: var(--teal-deep);
+}
+
+.lf-sec-copy p {
+  margin: 3px 0 0;
+  color: var(--ink-soft);
+  font-size: 0.76rem;
+  line-height: 1.7;
+}
+
+.lf-sec-tools {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lf-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.lf-sec-body {
+  display: grid;
+  gap: 12px;
+}
+
+.lf-foot {
+  margin: 2px 0 0;
+  color: var(--ink-soft);
+  font-size: 0.72rem;
+  line-height: 1.8;
+}
+
+.lf-page-foot {
+  text-align: center;
+  padding: 6px 8px 0;
+}
+
+/* ---------- item cards ---------- */
+
+.lf-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.lf-grid-wide {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.lf-item {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  overflow: hidden;
+  background: #fffdf9;
+}
+
+.lf-photo {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: linear-gradient(140deg, rgba(127, 202, 194, 0.16), rgba(231, 207, 159, 0.28));
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.lf-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.lf-photo-empty {
+  color: rgba(47, 107, 102, 0.5);
+}
+
+.lf-photo-empty .icon {
+  width: 26px;
+  height: 26px;
+}
+
+.lf-item-body {
+  display: grid;
+  gap: 6px;
+  padding: 11px 12px 12px;
+  align-content: start;
+}
+
+.lf-item-body h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  color: var(--ink);
+  line-height: 1.45;
+}
+
+.lf-item-meta {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.7rem;
+}
+
+.lf-item-note {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.74rem;
+  line-height: 1.75;
+  white-space: pre-wrap;
+}
+
+.lf-products {
+  margin: 0;
+  padding-inline-start: 16px;
+  color: var(--ink-soft);
+  font-size: 0.72rem;
+  line-height: 1.7;
+}
+
+.lf-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.lf-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(231, 207, 159, 0.3);
+  color: #7a5c1f;
+  font-size: 0.68rem;
+  line-height: 1.5;
+}
+
+.lf-chip .icon {
+  width: 13px;
+  height: 13px;
+}
+
+/* ---------- money ---------- */
+
+.lf-money-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.lf-money-total {
+  display: grid;
+  gap: 2px;
+}
+
+.lf-money-total-label {
+  color: var(--ink-soft);
+  font-size: 0.72rem;
+}
+
+.lf-money-total strong {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  color: var(--teal-deep);
+}
+
+.lf-money-total small {
+  color: var(--ink-soft);
+  font-size: 0.7rem;
+}
+
+.lf-month-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fffdf9;
+  font-size: 0.74rem;
+  color: var(--ink);
+}
+
+.lf-bars {
+  display: grid;
+  gap: 8px;
+}
+
+.lf-bar-row {
+  display: grid;
+  grid-template-columns: 6.6rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.74rem;
+  color: var(--ink-soft);
+}
+
+.lf-bar-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.lf-bar-label .icon {
+  width: 14px;
+  height: 14px;
+  color: var(--teal-deep);
+}
+
+.lf-bar-track {
+  position: relative;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(47, 107, 102, 0.1);
+  overflow: hidden;
+}
+
+.lf-bar-track span {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #7fcac2, #2f6b66);
+}
+
+.lf-bar-value {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.lf-money-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.lf-money-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fffdf9;
+  font-size: 0.76rem;
+}
+
+.lf-money-cat {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(127, 202, 194, 0.16);
+  color: var(--teal-deep);
+  font-size: 0.68rem;
+  white-space: nowrap;
+}
+
+.lf-money-note {
+  display: grid;
+  color: var(--ink);
+  min-width: 0;
+}
+
+.lf-money-note small {
+  color: var(--ink-soft);
+  font-size: 0.66rem;
+}
+
+.lf-money-amount {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+/* ---------- marriage prep ---------- */
+
+.lf-area {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 12px;
+  background: #fffdf9;
+  display: grid;
+  gap: 8px;
+}
+
+.lf-area-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.lf-area-head h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.94rem;
+  color: var(--teal-deep);
+}
+
+.lf-area-count {
+  font-size: 0.7rem;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.lf-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(47, 107, 102, 0.1);
+  overflow: hidden;
+}
+
+.lf-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #9ed7d0, #2f6b66);
+}
+
+.lf-checks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.lf-check {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  font-size: 0.78rem;
+  color: var(--ink);
+}
+
+.lf-check:hover {
+  background: rgba(127, 202, 194, 0.1);
+}
+
+.lf-check.is-done span {
+  color: var(--ink-soft);
+  text-decoration: line-through;
+}
+
+.lf-check-box {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  border: 1.5px solid rgba(47, 107, 102, 0.34);
+  background: #fff;
+  color: var(--teal-deep);
+  cursor: pointer;
+}
+
+.lf-check.is-done .lf-check-box {
+  background: var(--teal-deep);
+  border-color: var(--teal-deep);
+  color: #fff;
+}
+
+.lf-check-box .icon {
+  width: 13px;
+  height: 13px;
+}
+
+.lf-inline {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.lf-inline .input {
+  flex: 1 1 auto;
+  font-size: 0.78rem;
+  padding-block: 7px;
+}
+
+.lf-area-note {
+  display: grid;
+  gap: 4px;
+}
+
+.lf-area-note span {
+  color: var(--ink-soft);
+  font-size: 0.7rem;
+}
+
+.lf-area-note .input {
+  font-size: 0.78rem;
+  line-height: 1.7;
+  resize: vertical;
+}
+
+/* ---------- niyyah ---------- */
+
+.lf-niyyah .lf-item-body h3 {
+  font-size: 0.96rem;
+}
+
+.lf-niyyah.is-done {
+  opacity: 0.72;
+}
+
+/* ---------- reading ---------- */
+
+.lf-read-group {
+  display: grid;
+  gap: 6px;
+}
+
+.lf-read-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  color: var(--teal-deep);
+}
+
+.lf-read-title .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.lf-read-count {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(127, 202, 194, 0.18);
+  font-size: 0.66rem;
+  color: var(--teal-deep);
+}
+
+.lf-read-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 5px;
+}
+
+.lf-read-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fffdf9;
+  flex-wrap: wrap;
+}
+
+.lf-read-copy {
+  display: grid;
+  min-width: 0;
+}
+
+.lf-read-copy strong {
+  font-size: 0.8rem;
+  color: var(--ink);
+}
+
+.lf-read-copy small {
+  color: var(--ink-soft);
+  font-size: 0.68rem;
+}
+
+.lf-read-move {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.lf-read-move .btn {
+  font-size: 0.66rem;
+  padding: 4px 8px;
+}
+
+/* ---------- forms ---------- */
+
+.lf-form {
+  display: grid;
+  gap: 10px;
+}
+
+.lf-file-field small {
+  color: var(--ink-soft);
+  font-size: 0.7rem;
+  line-height: 1.7;
+}
+
+.lf-file {
+  padding: 8px;
+  font-size: 0.76rem;
+}
+
+/* ---------- night theme ---------- */
+
+html[data-theme="night"] .lf-hero {
+  background:
+    radial-gradient(circle at 90% 4%, rgba(231, 207, 159, 0.16), transparent 48%),
+    linear-gradient(150deg, #1d2422, #232b28);
+}
+
+html[data-theme="night"] .lf-customize {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+html[data-theme="night"] .lf-sec,
+html[data-theme="night"] .lf-item,
+html[data-theme="night"] .lf-area,
+html[data-theme="night"] .lf-money-row,
+html[data-theme="night"] .lf-read-row {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+html[data-theme="night"] .lf-check-box {
+  background: transparent;
+  color: #eaf3f1;
+}
+
+html[data-theme="night"] .lf-month-nav {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* ---------- narrow screens ---------- */
+
+@media (max-width: 560px) {
+  .lf-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lf-sec-head {
+    flex-wrap: wrap;
+  }
+
+  .lf-sec-tools {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .lf-bar-row {
+    grid-template-columns: 5.6rem minmax(0, 1fr) auto;
+  }
+}
+
+/* ---------- assistant advice on a photo ---------- */
+
+.lf-advice {
+  display: grid;
+  gap: 4px;
+  padding: 9px 11px;
+  border-radius: 14px;
+  border: 1px solid rgba(127, 202, 194, 0.4);
+  background: rgba(127, 202, 194, 0.1);
+}
+
+.lf-advice-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--teal-deep);
+  font-size: 0.68rem;
+}
+
+.lf-advice-label .icon {
+  width: 13px;
+  height: 13px;
+}
+
+.lf-advice p {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.76rem;
+  line-height: 1.8;
+  white-space: pre-wrap;
+}
+
+.lf-advice-caveat {
+  color: #7a5c1f !important;
+}
+
+.lf-advice-result {
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: #fffdf9;
+  color: var(--ink);
+  font-size: 0.78rem;
+  line-height: 1.85;
+  white-space: pre-wrap;
+}
+
+.lf-advice-result.is-error {
+  border-color: rgba(200, 96, 84, 0.4);
+  background: rgba(200, 96, 84, 0.08);
+  color: #8f3a30;
+}
+
+html[data-theme="night"] .lf-advice-result {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* ---------- marriage parts ---------- */
+
+.lf-parts {
+  display: grid;
+  gap: 10px;
+}
+
+.lf-part {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 12px;
+  background: #fffdf9;
+  display: grid;
+  gap: 8px;
+}
+
+.lf-part-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.lf-part-head h3 {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  color: var(--teal-deep);
+}
+
+.lf-part-head .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.lf-part-count {
+  font-size: 0.68rem;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.lf-part-intro {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.72rem;
+  line-height: 1.75;
+}
+
+.lf-qgroup h4,
+.lf-entry h4 {
+  margin: 0 0 3px;
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  color: var(--ink);
+}
+
+.lf-qgroup + .lf-qgroup {
+  margin-top: 8px;
+}
+
+.lf-qlist {
+  margin: 0;
+  padding-inline-start: 16px;
+  display: grid;
+  gap: 3px;
+  color: var(--ink-soft);
+  font-size: 0.76rem;
+  line-height: 1.8;
+}
+
+.lf-entries {
+  display: grid;
+  gap: 8px;
+}
+
+.lf-entry {
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(127, 202, 194, 0.08);
+}
+
+.lf-entry p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.76rem;
+  line-height: 1.85;
+}
+
+.lf-budget-wrap {
+  overflow-x: auto;
+}
+
+.lf-budget {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.74rem;
+}
+
+.lf-budget th,
+.lf-budget td {
+  padding: 4px 6px;
+  text-align: start;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.lf-budget thead th {
+  color: var(--ink-soft);
+  font-weight: 500;
+  font-size: 0.68rem;
+}
+
+.lf-budget th[scope="row"] {
+  font-weight: 500;
+  color: var(--ink);
+  white-space: normal;
+}
+
+.lf-budget-input {
+  width: 5.6rem;
+  padding: 4px 6px;
+  font-size: 0.74rem;
+}
+
+.lf-budget-diff {
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.lf-budget-diff.is-over {
+  color: #a5442f;
+}
+
+.lf-budget-total {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(231, 207, 159, 0.22);
+  color: var(--ink);
+  font-size: 0.74rem;
+}
+
+.lf-budget-total strong {
+  font-variant-numeric: tabular-nums;
+  color: var(--teal-deep);
+}
+
+.lf-locked {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px dashed rgba(47, 107, 102, 0.3);
+  background: rgba(127, 202, 194, 0.08);
+}
+
+.lf-locked p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+  line-height: 1.85;
+}
+
+.lf-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lf-sources a {
+  color: var(--teal-deep);
+}
+
+html[data-theme="night"] .lf-part {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+html[data-theme="night"] .lf-entry {
+  background: rgba(255, 255, 255, 0.05);
+}

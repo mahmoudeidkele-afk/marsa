@@ -22,8 +22,8 @@
       linkLabel: "ركن الذكرى"
     },
     { id: "family", name: "حد من العيلة", note: "", icon: "heart", tone: "coral" },
-    { id: "friend", name: "صاحب أو صاحبة", note: "", icon: "heart", tone: "teal" },
-    { id: "someone", name: "حد عزيز", note: "", icon: "heart", tone: "sage" }
+    { id: "friend", name: "صديقة قريبة", note: "", icon: "heart", tone: "teal" },
+    { id: "someone", name: "حد بتحبيه", note: "", icon: "heart", tone: "sage" }
   ];
 
   const GOALS = [

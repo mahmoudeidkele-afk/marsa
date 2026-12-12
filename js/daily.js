@@ -566,6 +566,7 @@
           <div class="dy-link-grid">
             <a class="dy-link-card" href="#/novels"><span>${UI.icon("book")}</span> روايات</a>
             <a class="dy-link-card" href="#/sea"><span>${UI.icon("waves")}</span> البحر</a>
+            <a class="dy-link-card" href="#/life"><span>${UI.icon("shirt")}</span> حياتي</a>
             <a class="dy-link-card" href="#/you"><span>${UI.icon("heart")}</span> حاجات تخصك</a>
             <a class="dy-link-card" href="#/memorial"><span>${UI.icon("flame")}</span> ركن الذكرى</a>
           </div>

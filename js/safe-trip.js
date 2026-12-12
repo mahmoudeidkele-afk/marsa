@@ -149,7 +149,7 @@
             <div><h3>رحلة آمنة</h3><p>أخبري مَرْسَى إلى أين، ومتى تتوقعين الوصول.</p></div>
           </div>
           <form class="life-form trip-form" data-trip-form>
-            <label class="field"><span>إلى أين؟</span><input class="input" name="destination" maxlength="80" placeholder="مثال: الجامعة، بيت ماما"></label>
+            <label class="field"><span>إلى أين؟</span><input class="input" name="destination" maxlength="80" placeholder="مثال: الجامعة، بيت الأهل"></label>
             <div class="form-row">
               <label class="field"><span>المدة المتوقعة</span>
                 <select class="input select" name="minutes">

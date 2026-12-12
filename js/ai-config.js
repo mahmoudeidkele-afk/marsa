@@ -1,5 +1,7 @@
 /* ============================================================
    Marsa — إعدادات المساعد الافتراضية
+   الافتراضي: Google Gemini (الخطة المجانية) — الموديل gemini-4-hydrogen
+   اللي بيقرا الكلام والصور.
    مفيش أي مفتاح مدمج في التطبيق. المفتاح بيتحط من الإعدادات
    جوه التطبيق وبيتخزن على الجهاز بس، ومش بيتبعت لأي مكان غير
    مزوّد الخدمة اللي اختارته. لو مفيش مفتاح، الشات بيقولها تفتح
@@ -8,9 +10,9 @@
 (function () {
   "use strict";
   window.MARSA_AI_DEFAULT = {
-    provider: "deepseek",
-    endpoint: "https://api.deepseek.com",
-    model: "deepseek-chat",
+    provider: "gemini",
+    endpoint: "https://generativelanguage.googleapis.com",
+    model: "gemini-4-hydrogen",
     key: ""
   };
 })();

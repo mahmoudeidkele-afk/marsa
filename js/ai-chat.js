@@ -30,10 +30,11 @@
     },
     gemini: {
       label: "Google Gemini",
-      endpoint: "https://generativelanguage.googleapis.com/v1beta/openai",
-      model: "gemini-2.5-flash",
-      hint: "مفتاح من Google AI Studio (aistudio.google.com).",
-      keyUrl: "https://aistudio.google.com/app/apikey"
+      wire: "gemini",
+      endpoint: "https://generativelanguage.googleapis.com",
+      model: "gemini-4-hydrogen",
+      hint: "مفتاح من Google AI Studio (aistudio.google.com/apikey). الموديل الافتراضي gemini-4-hydrogen على الخطة المجانية، وبيقرا الصور.",
+      keyUrl: "https://aistudio.google.com/apikey"
     },
     custom: {
       label: "مزوّد آخر متوافق مع OpenAI",
@@ -96,7 +97,7 @@
 
   function loadConfig() {
     const saved = readJSON(CONFIG_KEY, null) || window.MARSA_AI_DEFAULT || {};
-    const provider = PROVIDERS[saved.provider] ? saved.provider : "deepseek";
+    const provider = PROVIDERS[saved.provider] ? saved.provider : "gemini";
     const preset = PROVIDERS[provider];
     return {
       provider,
@@ -151,10 +152,85 @@
     return Boolean(config.endpoint && config.model && config.key);
   }
 
+  function wireOf(config) {
+    const preset = PROVIDERS[config.provider];
+    return (preset && preset.wire) || "openai";
+  }
+
   function endpointFor(config) {
     const base = String(config.endpoint || "").replace(/\/+$/, "");
+    if (wireOf(config) === "gemini") {
+      if (/:streamGenerateContent/.test(base) || /:generateContent/.test(base)) return base;
+      return `${base}/v1beta/models/${encodeURIComponent(config.model)}:streamGenerateContent?alt=sse`;
+    }
     if (/\/chat\/completions$/.test(base)) return base;
     return `${base}/chat/completions`;
+  }
+
+  function wholeEndpointFor(config) {
+    if (wireOf(config) !== "gemini") return endpointFor(config);
+    const base = String(config.endpoint || "").replace(/\/+$/, "");
+    if (/:generateContent$/.test(base)) return base;
+    return `${base}/v1beta/models/${encodeURIComponent(config.model)}:generateContent`;
+  }
+
+  /* شكل الطلب حسب المزوّد. الرسالة يتيمه يكون معاها صورة:
+     { role, content, image: { mime, data } } — والـdata base64 بدون مقدمة data URL. */
+  function buildRequest(config, messages, opts) {
+    const options = opts || {};
+    const key = String(config.key || "").trim();
+
+    if (wireOf(config) === "gemini") {
+      const system = messages
+        .filter((message) => message.role === "system")
+        .map((message) => String(message.content || ""))
+        .filter(Boolean)
+        .join("\n\n");
+      const contents = messages
+        .filter((message) => message.role !== "system")
+        .map((message) => {
+          const parts = [];
+          if (message.image && message.image.data) {
+            parts.push({ inlineData: { mimeType: message.image.mime || "image/jpeg", data: message.image.data } });
+          }
+          if (String(message.content || "").trim()) parts.push({ text: String(message.content) });
+          return { role: message.role === "assistant" ? "model" : "user", parts: parts };
+        })
+        .filter((content) => content.parts.length);
+      const body = { contents: contents };
+      if (system) body.systemInstruction = { role: "system", parts: [{ text: system }] };
+      if (typeof options.temperature === "number") body.generationConfig = { temperature: options.temperature };
+      return {
+        url: options.stream === false ? wholeEndpointFor(config) : endpointFor(config),
+        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+        body: body
+      };
+    }
+
+    return {
+      url: endpointFor(config),
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+      body: {
+        model: config.model,
+        messages: messages.map((message) => ({ role: message.role, content: message.content })),
+        temperature: typeof options.temperature === "number" ? options.temperature : 0.6,
+        stream: options.stream !== false
+      }
+    };
+  }
+
+  function deltaOf(json) {
+    if (!json || typeof json !== "object") return "";
+    const choice = json.choices && json.choices[0];
+    if (choice) {
+      const delta = (choice.delta && choice.delta.content) || (choice.message && choice.message.content);
+      return typeof delta === "string" ? delta : "";
+    }
+    const candidate = json.candidates && json.candidates[0];
+    if (candidate && candidate.content && Array.isArray(candidate.content.parts)) {
+      return candidate.content.parts.map((part) => (typeof part.text === "string" ? part.text : "")).join("");
+    }
+    return "";
   }
 
   function validEndpoint(endpoint) {
@@ -274,13 +350,11 @@
     messages.push.apply(messages, history);
 
     state.controller = new AbortController();
-    const response = await fetch(endpointFor(config), {
+    const request = buildRequest(config, messages, { temperature: 0.6, stream: true });
+    const response = await fetch(request.url, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${config.key}`
-      },
-      body: JSON.stringify({ model: config.model, messages, temperature: 0.6, stream: true }),
+      headers: request.headers,
+      body: JSON.stringify(request.body),
       signal: state.controller.signal
     });
 
@@ -320,8 +394,7 @@
           if (!payload || payload === "[DONE]") return;
           try {
             const json = JSON.parse(payload);
-            const choice = json.choices && json.choices[0];
-            const delta = choice && ((choice.delta && choice.delta.content) || (choice.message && choice.message.content));
+            const delta = deltaOf(json);
             if (typeof delta === "string" && delta) {
               full += delta;
               onDelta(delta, full);
@@ -337,10 +410,7 @@
 
   function parseWhole(raw) {
     try {
-      const data = JSON.parse(raw);
-      const choice = data.choices && data.choices[0];
-      const content = choice && ((choice.message && choice.message.content) || choice.text);
-      return typeof content === "string" ? content.trim() : "";
+      return deltaOf(JSON.parse(raw)).trim();
     } catch (error) {
       return "";
     }
@@ -474,14 +544,11 @@
               out.textContent = "بنجرب الاتصال…";
             }
             try {
-              const response = await fetch(endpointFor(probe), {
+              const probeRequest = buildRequest(probe, [{ role: "user", content: "قولي كلمة: تمام" }], { temperature: 0, stream: false });
+              const response = await fetch(probeRequest.url, {
                 method: "POST",
-                headers: { "Content-Type": "application/json", Authorization: `Bearer ${probe.key}` },
-                body: JSON.stringify({
-                  model: probe.model,
-                  messages: [{ role: "user", content: "قولي كلمة: تمام" }],
-                  max_tokens: 16
-                })
+                headers: probeRequest.headers,
+                body: JSON.stringify(probeRequest.body)
               });
               if (!response.ok) {
                 const detail = await response.text();
@@ -700,8 +767,70 @@
   }
 
 
+  /* ---------- مساعدة الصور ---------- */
+
+  /* صورة واحدة + سؤال، ورد كامل (مش streaming).
+     الصورة بتتبعت للمزوّد في الطلب ده بس — مش بتتخزن عند أي حد، ومش بتتحفظ غير على الجهاز. */
+  async function askAboutImage(options) {
+    const config = state.config;
+    if (!configured()) return { ok: false, reason: "no-key", text: "" };
+    const image = options && options.image;
+    if (!image || !image.data) return { ok: false, reason: "no-image", text: "" };
+    const question = String((options && options.question) || "").trim();
+    const messages = [
+      { role: "system", content: SYSTEM_PROMPT },
+      {
+        role: "user",
+        content: question || "شوفي الصورة دي وقولي رأيك بهدوء.",
+        image: { mime: image.mime || "image/jpeg", data: image.data }
+      }
+    ];
+    const request = buildRequest(config, messages, { temperature: 0.4, stream: false });
+    let response;
+    try {
+      response = await fetch(request.url, {
+        method: "POST",
+        headers: request.headers,
+        body: JSON.stringify(request.body)
+      });
+    } catch (error) {
+      return { ok: false, reason: "network", text: friendlyError(error) };
+    }
+    if (!response.ok) {
+      let detail = "";
+      try {
+        detail = await response.text();
+      } catch (error) {
+        detail = "";
+      }
+      return { ok: false, reason: "http", text: friendlyError(new Error(`HTTP ${response.status}: ${detail.slice(0, 160)}`)) };
+    }
+    const raw = await response.text();
+    let text = "";
+    try {
+      text = deltaOf(JSON.parse(raw)).trim();
+    } catch (error) {
+      text = "";
+    }
+    if (!text) return { ok: false, reason: "empty", text: "المزوّد رجّع رد فاضي. جرّبي تاني." };
+    return { ok: true, text: text };
+  }
+
   window.MarsaPages.chat = { render, mount };
-  window.MarsaChat = { send, openSettings, config: () => state.config, chats: () => state.chats };
+  window.MarsaChat = {
+    send,
+    openSettings,
+    config: () => state.config,
+    chats: () => state.chats,
+    configured: configured,
+    askAboutImage: askAboutImage,
+    reloadConfig: function () {
+      state.config = loadConfig();
+      return state.config;
+    },
+    wire: () => wireOf(state.config),
+    model: () => state.config.model
+  };
 
   function render() {
     return `
