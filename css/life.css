@@ -929,3 +929,37 @@ html[data-theme="night"] .lf-part {
 html[data-theme="night"] .lf-entry {
   background: rgba(255, 255, 255, 0.05);
 }
+
+.lf-anatomy {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(127, 202, 194, 0.4);
+  background: rgba(127, 202, 194, 0.1);
+}
+
+.lf-anatomy-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--teal-deep);
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+}
+
+.lf-anatomy-label .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.lf-anatomy p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.74rem;
+  line-height: 1.8;
+}
+
+.lf-anatomy .btn {
+  justify-self: start;
+}

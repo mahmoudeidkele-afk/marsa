@@ -689,6 +689,13 @@
             )
             .join("")}
         </div>
+        ${MARRIAGE_DATA.anatomy
+          ? `<div class="lf-anatomy">
+              <span class="lf-anatomy-label">${UI.icon("book")} ${esc(MARRIAGE_DATA.anatomy.label)}</span>
+              <p>${esc(MARRIAGE_DATA.anatomy.note)}</p>
+              <a class="btn btn-soft btn-sm" href="${attr(MARRIAGE_DATA.anatomy.url)}" target="_blank" rel="noopener">${UI.icon("external")} افتحي الشرح</a>
+            </div>`
+          : ""}
         <p class="lf-foot lf-sources">
           ${(MARRIAGE_DATA.sources || [])
             .map((source) => `<a href="${attr(source.url)}" target="_blank" rel="noopener">${esc(source.label)}</a>`)
