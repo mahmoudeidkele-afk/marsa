@@ -874,6 +874,8 @@ html[data-theme="night"] .lf-advice-result {
 .lf-budget-diff {
   color: var(--ink-soft);
   font-variant-numeric: tabular-nums;
+  min-width: 3.4rem;
+  text-align: end;
 }
 
 .lf-budget-diff.is-over {
