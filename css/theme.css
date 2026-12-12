@@ -1,0 +1,581 @@
+/* ============================================================
+   Marsa — «ليل البحر» optional theme
+   The warm daylight identity remains the default.  This file
+   only paints a dark sea-night palette when the document carries
+   data-theme="night".
+   ============================================================ */
+
+.sidebar-theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink-soft);
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+  transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.sidebar-theme-toggle:hover {
+  border-color: rgba(47, 115, 121, 0.28);
+  color: var(--teal-deep);
+  background: var(--teal-mist);
+}
+
+.sidebar-theme-toggle .icon {
+  width: 14px;
+  height: 14px;
+}
+
+html[data-theme="night"] {
+  color-scheme: dark;
+  --bg: #111a1e;
+  --bg-deep: #0b1215;
+  --surface: #182328;
+  --surface-2: #141e22;
+  --surface-3: #223038;
+  --surface-glass: rgba(24, 35, 40, 0.78);
+  --ink: #f0eadf;
+  --ink-soft: #c4d0ce;
+  --muted: #8fa3a3;
+  --line: rgba(232, 239, 235, 0.1);
+  --line-strong: rgba(232, 239, 235, 0.18);
+  --teal: #7fcac2;
+  --teal-deep: #b9e3dd;
+  --teal-darkest: #e3f4f0;
+  --teal-soft: #203c3e;
+  --teal-mist: #172d30;
+  --sky: #31505a;
+  --blue: #7fb3bd;
+  --sand: #c6aa7f;
+  --sand-soft: #322d23;
+  --coral: #dfa087;
+  --coral-deep: #efbba7;
+  --coral-soft: #3d2a24;
+  --rose: #3a2b2c;
+  --gold: #d2b57e;
+  --gold-soft: #373023;
+  --sage: #9db392;
+  --sage-soft: #283328;
+  --danger: #eb9a86;
+  --white: #f4f0e6;
+  --shadow: 0 24px 64px -30px rgba(0, 0, 0, 0.78), 0 6px 18px -12px rgba(0, 0, 0, 0.55);
+  --shadow-soft: 0 18px 40px -28px rgba(0, 0, 0, 0.8);
+  --shadow-lift: 0 30px 70px -28px rgba(0, 0, 0, 0.86);
+}
+
+html[data-theme="night"] body {
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse at 100% -10%, rgba(52, 98, 106, 0.34), transparent 46%),
+    radial-gradient(ellipse at -10% 100%, rgba(118, 74, 62, 0.22), transparent 42%),
+    linear-gradient(145deg, #0c1418 0%, var(--bg) 46%, #0b1215 100%);
+}
+
+html[data-theme="night"] body::before {
+  opacity: 0.035;
+  mix-blend-mode: screen;
+}
+
+html[data-theme="night"] ::selection {
+  background: rgba(223, 160, 135, 0.3);
+  color: var(--ink);
+}
+
+html[data-theme="night"] ::-webkit-scrollbar-thumb {
+  background: rgba(127, 202, 194, 0.28);
+  background-clip: padding-box;
+}
+
+html[data-theme="night"] ::-webkit-scrollbar-thumb:hover {
+  background: rgba(127, 202, 194, 0.45);
+  background-clip: padding-box;
+}
+
+html[data-theme="night"] * {
+  scrollbar-color: rgba(127, 202, 194, 0.3) transparent;
+}
+
+/* ---------- shell ---------- */
+html[data-theme="night"] .sidebar-inner {
+  border-color: rgba(232, 239, 235, 0.08);
+  background: rgba(20, 31, 36, 0.7);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03), var(--shadow-soft);
+}
+
+html[data-theme="night"] .sidebar-inner::-webkit-scrollbar-thumb {
+  background: rgba(127, 202, 194, 0.2);
+}
+
+html[data-theme="night"] .side-nav-link:hover {
+  background: rgba(255, 255, 255, 0.055);
+  color: var(--ink);
+}
+
+html[data-theme="night"] .side-nav-icon {
+  color: var(--teal);
+  background: rgba(127, 202, 194, 0.09);
+}
+
+html[data-theme="night"] .side-nav-link.is-active {
+  color: #0e2224;
+  background: linear-gradient(135deg, #8fd7cf, #62aaa7);
+  box-shadow: 0 14px 30px -18px rgba(0, 0, 0, 0.85);
+}
+
+html[data-theme="night"] .side-nav-link.is-active .side-nav-icon {
+  color: #0e2224;
+  background: rgba(8, 28, 30, 0.12);
+}
+
+html[data-theme="night"] .side-nav-link.is-active::after {
+  background: #f0dfb9;
+}
+
+html[data-theme="night"] .side-nav-memorial {
+  color: #d6b09d;
+}
+
+html[data-theme="night"] .side-nav-memorial .side-nav-icon {
+  color: #e1b29e;
+  background: rgba(223, 160, 135, 0.12);
+}
+
+html[data-theme="night"] .side-nav-memorial.is-active {
+  background: linear-gradient(135deg, #8e6352, #a77b65);
+}
+
+html[data-theme="night"] .sidebar-khatma {
+  border-color: rgba(232, 239, 235, 0.08);
+  background:
+    radial-gradient(circle at 100% 0%, rgba(127, 202, 194, 0.12), transparent 48%),
+    linear-gradient(150deg, #1a2a2d, #251f1b);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+}
+
+html[data-theme="night"] .sidebar-khatma-top {
+  color: var(--teal-deep);
+}
+
+html[data-theme="night"] .sidebar-khatma-icon {
+  color: var(--teal);
+  background: rgba(255, 255, 255, 0.07);
+}
+
+html[data-theme="night"] .sidebar-khatma .progress-track {
+  background: rgba(127, 202, 194, 0.14);
+}
+
+html[data-theme="night"] .avatar {
+  color: #17383a;
+  background:
+    radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.5), transparent 42%),
+    linear-gradient(145deg, #d9bfa9, #9fc7c2);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+
+html[data-theme="night"] .sidebar-theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink-soft);
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+html[data-theme="night"] .sidebar-theme-toggle:hover {
+  border-color: rgba(127, 202, 194, 0.3);
+  color: var(--teal-deep);
+  background: rgba(127, 202, 194, 0.08);
+}
+
+html[data-theme="night"] .mobile-icon-btn:hover,
+html[data-theme="night"] .sidebar-quick-exit:hover {
+  border-color: rgba(235, 154, 134, 0.35);
+  background: rgba(235, 154, 134, 0.08);
+  color: var(--danger);
+}
+
+html[data-theme="night"] .bottom-nav {
+  border-color: rgba(232, 239, 235, 0.08);
+  background: rgba(18, 29, 33, 0.92);
+  box-shadow: 0 -18px 40px -30px rgba(0, 0, 0, 0.9);
+}
+
+html[data-theme="night"] .mobile-header {
+  background: rgba(17, 26, 30, 0.82);
+  border-bottom-color: var(--line);
+}
+
+/* ---------- surfaces ---------- */
+html[data-theme="night"] .card,
+html[data-theme="night"] .home-pulse,
+html[data-theme="night"] .home-stat,
+html[data-theme="night"] .home-bento > *,
+html[data-theme="night"] .home-plan,
+html[data-theme="night"] .today-date-card,
+html[data-theme="night"] .today-pulse-card,
+html[data-theme="night"] .prayer-card,
+html[data-theme="night"] .calendar-card,
+html[data-theme="night"] .today-reminders-card,
+html[data-theme="night"] .today-safety-strip,
+html[data-theme="night"] .safety-card,
+html[data-theme="night"] .medical-card,
+html[data-theme="night"] .trip-card,
+html[data-theme="night"] .first-aid-tile,
+html[data-theme="night"] .modal-panel,
+html[data-theme="night"] .library-panel,
+html[data-theme="night"] .gallery-item,
+html[data-theme="night"] .memory-card,
+html[data-theme="night"] .study-mini,
+html[data-theme="night"] .trip-details > div {
+  border-color: var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+}
+
+html[data-theme="night"] .home-pulse {
+  background: linear-gradient(145deg, #1b2a2f, #172126);
+}
+
+html[data-theme="night"] .today-date-card {
+  background: rgba(24, 35, 40, 0.78);
+}
+
+html[data-theme="night"] .prayer-card {
+  background:
+    radial-gradient(circle at 100% 0, rgba(127, 202, 194, 0.12), transparent 40%),
+    var(--surface);
+}
+
+html[data-theme="night"] .medical-card {
+  background:
+    radial-gradient(circle at 100% 0, rgba(223, 160, 135, 0.13), transparent 38%),
+    var(--surface);
+}
+
+html[data-theme="night"] .today-safety-strip {
+  background: linear-gradient(135deg, #1b272b, var(--surface));
+}
+
+html[data-theme="night"] .home-hero {
+  background:
+    radial-gradient(circle at 82% 10%, rgba(88, 145, 147, 0.34), transparent 36%),
+    linear-gradient(135deg, #173237, #1d2a2e 55%, #29241f);
+  box-shadow: var(--shadow);
+}
+
+html[data-theme="night"] .home-hero h1,
+html[data-theme="night"] .hero-intro,
+html[data-theme="night"] .hero-kicker,
+html[data-theme="night"] .hero-date,
+html[data-theme="night"] .hero-location {
+  color: var(--ink);
+}
+
+html[data-theme="night"] .hero-chip {
+  color: var(--ink-soft);
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+/* ---------- controls ---------- */
+html[data-theme="night"] .btn-soft {
+  color: var(--teal-deep);
+  background: var(--teal-soft);
+  border-color: rgba(127, 202, 194, 0.1);
+}
+
+html[data-theme="night"] .btn-soft:hover {
+  background: #27494b;
+}
+
+html[data-theme="night"] .btn-warm {
+  color: var(--coral-deep);
+  background: var(--coral-soft);
+}
+
+html[data-theme="night"] .btn-warm:hover {
+  background: #4a332b;
+}
+
+html[data-theme="night"] .btn-white {
+  color: #17383a;
+  background: #d8ebe7;
+}
+
+html[data-theme="night"] .btn-white:hover {
+  background: #e6f4f0;
+}
+
+html[data-theme="night"] .btn-ghost {
+  color: var(--ink-soft);
+  background: rgba(255, 255, 255, 0.04);
+  border-color: var(--line-strong);
+}
+
+html[data-theme="night"] .btn-ghost:hover {
+  color: var(--ink);
+  background: var(--surface-2);
+  border-color: rgba(232, 239, 235, 0.24);
+}
+
+html[data-theme="night"] .btn-outline {
+  color: var(--teal);
+  border-color: rgba(127, 202, 194, 0.28);
+}
+
+html[data-theme="night"] .btn-outline:hover {
+  color: var(--teal-deep);
+  background: var(--teal-mist);
+}
+
+html[data-theme="night"] .btn-danger {
+  background: rgba(235, 154, 134, 0.1);
+}
+
+html[data-theme="night"] .btn-primary {
+  color: #0d2224;
+  background: linear-gradient(135deg, #8fd7cf, #5ba9a6);
+  box-shadow: 0 12px 24px -16px rgba(0, 0, 0, 0.8);
+}
+
+html[data-theme="night"] .btn-primary:hover {
+  background: linear-gradient(135deg, #a8e4dc, #6fb8b4);
+}
+
+html[data-theme="night"] .icon-btn:hover {
+  color: var(--teal-deep);
+  background: var(--teal-mist);
+}
+
+html[data-theme="night"] .filter-btn {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+html[data-theme="night"] .filter-btn.is-active {
+  color: #0d2224;
+  background: var(--teal);
+  border-color: var(--teal);
+}
+
+html[data-theme="night"] .segmented {
+  border-color: rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.04);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+html[data-theme="night"] .segmented button.is-active {
+  color: var(--teal-deep);
+  background: var(--surface-3);
+}
+
+html[data-theme="night"] .chip-warm {
+  color: #efbba7;
+}
+
+html[data-theme="night"] .chip-gold {
+  color: #d8bd8d;
+}
+
+html[data-theme="night"] .chip-sage {
+  color: #b4c6a9;
+}
+
+html[data-theme="night"] .chip-teal {
+  color: var(--teal-deep);
+}
+
+html[data-theme="night"] .input,
+html[data-theme="night"] .textarea,
+html[data-theme="night"] .select {
+  color: var(--ink);
+  background: var(--surface-2);
+  border-color: var(--line-strong);
+}
+
+html[data-theme="night"] .input::placeholder,
+html[data-theme="night"] .textarea::placeholder {
+  color: #748888;
+}
+
+html[data-theme="night"] .input:focus,
+html[data-theme="night"] .textarea:focus,
+html[data-theme="night"] .select:focus {
+  background: #19282c;
+  border-color: rgba(127, 202, 194, 0.55);
+  box-shadow: 0 0 0 4px rgba(127, 202, 194, 0.09);
+}
+
+html[data-theme="night"] .search-box .input {
+  background: var(--surface-2);
+}
+
+/* ---------- calendar + reminders ---------- */
+html[data-theme="night"] .calendar-day:hover {
+  background: rgba(127, 202, 194, 0.08);
+}
+
+html[data-theme="night"] .calendar-day.is-today {
+  color: var(--teal-deep);
+}
+
+html[data-theme="night"] .calendar-day.is-selected {
+  color: #102426;
+  background: var(--teal);
+}
+
+html[data-theme="night"] .calendar-day.is-selected .calendar-day-number,
+html[data-theme="night"] .calendar-day.is-selected .calendar-dot-more {
+  color: #102426;
+}
+
+html[data-theme="night"] .today-reminder-row {
+  border-bottom-color: var(--line);
+}
+
+html[data-theme="night"] .today-reminder-icon {
+  background: var(--teal-mist);
+  color: var(--teal);
+}
+
+html[data-theme="night"] .prayer-row.is-next {
+  background: rgba(127, 202, 194, 0.09);
+}
+
+html[data-theme="night"] .prayer-next-strip {
+  background: rgba(127, 202, 194, 0.08);
+  border-color: rgba(127, 202, 194, 0.12);
+}
+
+html[data-theme="night"] .qibla-dial {
+  border-color: rgba(127, 202, 194, 0.24);
+  background:
+    radial-gradient(circle, rgba(24, 35, 40, 0.97) 0 42%, transparent 43%),
+    conic-gradient(from -90deg, rgba(127, 202, 194, 0.1), rgba(24, 35, 40, 0.8), rgba(210, 181, 126, 0.16), rgba(24, 35, 40, 0.8), rgba(127, 202, 194, 0.1));
+}
+
+html[data-theme="night"] .qibla-center {
+  background: var(--surface);
+  border-color: var(--line-strong);
+}
+
+html[data-theme="night"] .qibla-needle {
+  background: linear-gradient(180deg, var(--coral), var(--gold));
+}
+
+/* ---------- modal / toast ---------- */
+html[data-theme="night"] .modal-panel {
+  color: var(--ink);
+  background: #182328;
+  border-color: var(--line-strong);
+  box-shadow: 0 40px 100px -30px rgba(0, 0, 0, 0.9);
+}
+
+html[data-theme="night"] .modal::backdrop {
+  background: rgba(3, 9, 11, 0.72);
+}
+
+html[data-theme="night"] .modal-note,
+html[data-theme="night"] .soft-note {
+  background: rgba(127, 202, 194, 0.07);
+  border-color: rgba(127, 202, 194, 0.12);
+  color: var(--ink-soft);
+}
+
+html[data-theme="night"] .toast {
+  color: var(--ink);
+  background: #223238;
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow);
+}
+
+html[data-theme="night"] .toast-success .toast-icon {
+  color: var(--teal);
+}
+
+/* ---------- small details ---------- */
+html[data-theme="night"] .badge-teal {
+  color: var(--teal-deep);
+  background: var(--teal-soft);
+}
+
+html[data-theme="night"] .badge-warm {
+  color: var(--coral-deep);
+  background: var(--coral-soft);
+}
+
+html[data-theme="night"] .badge-gold {
+  color: #dcc18f;
+  background: var(--gold-soft);
+}
+
+html[data-theme="night"] .empty-art {
+  background: var(--surface-2);
+  border-color: var(--line);
+}
+
+html[data-theme="night"] .skeleton {
+  background: linear-gradient(90deg, var(--surface-2), var(--surface-3), var(--surface-2));
+}
+
+html[data-theme="night"] .gallery-shade {
+  background: linear-gradient(180deg, transparent 25%, rgba(2, 8, 10, 0.86));
+}
+
+html[data-theme="night"] .gallery-title,
+html[data-theme="night"] .gallery-note {
+  color: #f4f0e6;
+}
+
+html[data-theme="night"] .study-play {
+  color: #102426;
+  background: var(--teal);
+}
+
+html[data-theme="night"] .home-footer {
+  color: var(--muted);
+}
+
+html[data-theme="night"] .audio-dock {
+  border-color: rgba(255, 255, 255, 0.08);
+  background:
+    radial-gradient(circle at 8% -10%, rgba(80, 144, 143, 0.32), transparent 36%),
+    linear-gradient(135deg, rgba(16, 34, 38, 0.98), rgba(9, 24, 28, 0.98));
+}
+
+html[data-theme="night"] .audio-cover {
+  background:
+    radial-gradient(circle at 25% 20%, rgba(255, 255, 255, 0.18), transparent 48%),
+    linear-gradient(145deg, #2a484a, #46352e);
+}
+
+html[data-theme="night"] .audio-main-btn {
+  color: #102426;
+  background: linear-gradient(145deg, #cfe6e1, #8fc3bd);
+}
+
+html[data-theme="night"] .audio-main-btn:hover {
+  background: #e3f2ee;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme="night"] * {
+    scroll-behavior: auto;
+  }
+}

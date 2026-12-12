@@ -1,0 +1,15 @@
+اقتراح فقط، sw.js ما اتلمسش. ضيفي المسارات دي لـ precache في sw.js الحقيقي وارفعي رقم الكاش:
+
+  "./assets/fonts/amiri-400-normal.woff2",
+  "./assets/fonts/amiri-700-normal.woff2",
+  "./assets/fonts/amiri-quran-400-normal.woff2",
+  "./assets/fonts/aref-ruqaa-400-normal.woff2",
+  "./assets/fonts/aref-ruqaa-700-normal.woff2",
+  "./assets/fonts/tajawal-400-normal.woff2",
+  "./assets/fonts/tajawal-500-normal.woff2",
+  "./assets/fonts/tajawal-700-normal.woff2",
+  "./assets/fonts/tajawal-800-normal.woff2",
+  "./vendor/pdfjs/pdf.min.js",
+  "./vendor/pdfjs/pdf.worker.min.js",
+
+رقم الكاش لازم يتغير لأن js/app.js وjs/nursing.js وcss/polish.css اتعدلوا بنفس رابط ?v=.

@@ -1,0 +1,1060 @@
+/* ============================================================
+   Marsa — practical polish layer
+   Cleaner rhythm, stronger contrast, calmer motion, and the
+   styles for the new practical tools (focus + backup).
+   Loaded last so it refines the base identity.
+   ============================================================ */
+
+:root {
+  --radius-lg: 22px;
+  --radius-md: 16px;
+  --radius-sm: 11px;
+  --focus-ring: 0 0 0 3px rgba(47, 115, 121, 0.22);
+}
+
+/* --- typography rhythm --- */
+body {
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4 {
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+p { margin-block: 0.55rem; }
+
+/* --- softer surfaces --- */
+.card,
+.home-pulse,
+.home-stat,
+.home-bento > *,
+.home-plan,
+.gallery-item,
+.medical-card,
+.safety-card,
+.trip-card,
+.library-panel,
+.modal-panel {
+  border-radius: var(--radius-lg);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.2s ease;
+}
+
+.card:hover,
+.gallery-item:hover {
+  transform: translateY(-2px);
+}
+
+/* --- buttons: clearer affordance --- */
+.btn {
+  border-radius: 12px;
+  font-weight: 700;
+  transition: transform 0.16s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.btn:active { transform: translateY(1px) scale(0.99); }
+
+.btn:focus-visible,
+.icon-btn:focus-visible,
+.side-nav-link:focus-visible,
+.bottom-nav a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* --- bottom navigation: calmer, roomier --- */
+.bottom-nav {
+  border-radius: 20px 20px 0 0;
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+
+.bottom-nav a {
+  min-height: 58px;
+  gap: 3px;
+  border-radius: 14px;
+  margin: 4px;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.bottom-nav a.is-active {
+  background: rgba(47, 115, 121, 0.09);
+  font-weight: 700;
+}
+
+.bottom-nav a .icon { width: 21px; height: 21px; }
+.bottom-nav a small { font-size: 0.68rem; }
+
+/* --- reduced decorative motion --- */
+.hero-orbit,
+.memorial-petal,
+.candle-spark {
+  animation-duration: 9s;
+  opacity: 0.5;
+}
+
+/* ============================================================
+   Practical tools — home "ابدأ من هنا" strip
+   ============================================================ */
+.practical-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0 6px;
+}
+
+.practical-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: right;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.practical-btn:hover {
+  transform: translateY(-2px);
+  border-color: rgba(47, 115, 121, 0.4);
+  background: var(--teal-mist, var(--surface-2));
+}
+
+.practical-btn .icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  color: var(--teal-deep, var(--teal));
+}
+
+.practical-btn small {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--muted);
+  margin-top: 1px;
+}
+
+/* ============================================================
+   Focus timer
+   ============================================================ */
+.focus-widget {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding: 6px 0;
+}
+
+.focus-dial {
+  width: 150px;
+  height: 150px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: conic-gradient(var(--teal) 0%, var(--line) 0 100%);
+  transition: background 0.4s linear;
+}
+
+.focus-dial-inner {
+  width: 126px;
+  height: 126px;
+  border-radius: 50%;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.focus-dial-inner strong {
+  font-size: 2rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+}
+
+.focus-dial-inner small {
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.focus-controls { flex: 1; min-width: 200px; }
+
+.focus-modes {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.focus-modes button {
+  flex: 1;
+  padding: 7px 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.76rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.focus-modes button.is-active {
+  color: var(--teal-deep, var(--teal));
+  border-color: rgba(47, 115, 121, 0.45);
+  background: var(--teal-mist, transparent);
+  font-weight: 700;
+}
+
+.focus-buttons { display: flex; gap: 8px; }
+
+.focus-count {
+  margin-top: 10px;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.focus-count strong { color: var(--teal-deep, var(--teal)); }
+
+/* ============================================================
+   Backup panel
+   ============================================================ */
+.backup-stats {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+
+.backup-stats span {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--teal-mist, var(--surface-2));
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+}
+
+.backup-stats strong { color: var(--teal-deep, var(--teal)); }
+
+.backup-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.backup-import { display: inline-flex; align-items: center; }
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+@media (max-width: 680px) {
+  .practical-strip { gap: 9px; }
+  .practical-btn { padding: 11px 12px; font-size: 0.8rem; }
+  .focus-widget { gap: 14px; }
+  .focus-dial { width: 126px; height: 126px; }
+  .focus-dial-inner { width: 106px; height: 106px; }
+  .focus-dial-inner strong { font-size: 1.6rem; }
+  .bottom-nav a small { font-size: 0.63rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+/* ============================================================
+   Marsa — refinement layer 1.3.0
+   Typography, contrast, touch comfort, calmer motion, the
+   global search sheet and the review cards.
+   Loaded last: it refines the identity, it does not replace it.
+   ============================================================ */
+
+:root {
+  --muted: #6d7f7d;
+  --line-strong: rgba(32, 56, 58, 0.18);
+  --space-1: 6px;
+  --space-2: 10px;
+  --space-3: 16px;
+  --space-4: 22px;
+  --space-5: 30px;
+  --space-6: 42px;
+  --tap: 44px;
+  --shadow-card: 0 18px 44px -34px rgba(23, 61, 65, 0.4), 0 2px 8px -6px rgba(23, 61, 65, 0.12);
+  --shadow-card-lift: 0 26px 54px -32px rgba(23, 61, 65, 0.38), 0 6px 16px -12px rgba(23, 61, 65, 0.14);
+}
+
+/* --- Arabic typography: no negative tracking on cursive script --- */
+body {
+  font-size: 16px;
+  line-height: 1.78;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5 {
+  letter-spacing: 0;
+  line-height: 1.32;
+  text-wrap: balance;
+}
+
+h1 {
+  line-height: 1.24;
+}
+
+p {
+  line-height: 1.85;
+}
+
+.eyebrow,
+.brand-text small,
+.hero-topline,
+.hero-location,
+.chip,
+.filter-btn {
+  letter-spacing: 0;
+}
+
+.quran-font,
+.serif {
+  letter-spacing: 0;
+}
+
+/* tiny labels that were too small to read on a phone */
+.home-stat-copy span,
+.home-pulse-copy span,
+.hero-chip,
+.mobile-date,
+.bottom-nav a small {
+  font-size: 11px;
+}
+
+/* --- surfaces: quieter shadows, lift only when it is a real link --- */
+.card,
+.home-stat,
+.home-pulse-card,
+.library-panel,
+.medical-card,
+.safety-card,
+.trip-card,
+.modal-panel {
+  border: 1px solid rgba(32, 56, 58, 0.06);
+  box-shadow: var(--shadow-card);
+}
+
+.card:hover {
+  transform: none;
+}
+
+a.card:hover,
+.card-hover:hover,
+a.home-stat:hover,
+button.home-stat:hover,
+.home-pulse-card:hover,
+.practical-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-card-lift);
+}
+
+/* --- buttons and fields: comfortable targets --- */
+.btn {
+  min-height: 46px;
+  padding-inline: 22px;
+  font-size: 13.5px;
+  letter-spacing: 0;
+}
+
+.btn-sm {
+  min-height: 40px;
+  padding-inline: 15px;
+  font-size: 12px;
+}
+
+.btn-lg {
+  min-height: 52px;
+}
+
+.icon-btn {
+  width: var(--tap);
+  height: var(--tap);
+  flex-basis: var(--tap);
+}
+
+.icon-btn-sm {
+  width: 34px;
+  height: 34px;
+  flex-basis: 34px;
+}
+
+.input,
+.select,
+textarea.input {
+  min-height: 46px;
+  border-radius: 13px;
+}
+
+:focus-visible {
+  outline: 2px solid rgba(47, 115, 121, 0.55);
+  outline-offset: 2px;
+}
+
+.btn:focus-visible,
+.icon-btn:focus-visible,
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  box-shadow: 0 0 0 4px rgba(47, 115, 121, 0.18);
+}
+
+/* --- shell --- */
+.mobile-header {
+  border-bottom: 1px solid rgba(32, 56, 58, 0.07);
+  box-shadow: 0 8px 24px -22px rgba(23, 61, 65, 0.5);
+}
+
+.mobile-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: 14px;
+  color: var(--ink-soft);
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(32, 56, 58, 0.06);
+}
+
+.mobile-icon-btn:hover {
+  color: var(--teal-deep);
+  background: var(--surface);
+}
+
+.bottom-nav {
+  border-radius: 24px;
+}
+
+.bottom-nav a {
+  min-height: 60px;
+  border-radius: 16px;
+}
+
+.bottom-nav a small {
+  font-weight: 600;
+}
+
+.side-nav-kbd {
+  margin-inline-start: auto;
+  padding: 2px 7px;
+  border-radius: 7px;
+  border: 1px solid var(--line-strong);
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.side-nav-link.is-active .side-nav-kbd {
+  border-color: rgba(255, 255, 255, 0.3);
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* --- images that have not loaded yet keep the palette, never a broken box --- */
+img {
+  color: transparent;
+}
+
+.hero-photo-frame,
+.side-mini,
+.gallery-item,
+.trip-photo,
+.look-photo,
+.video-thumb,
+.fashion-mini {
+  background-image: linear-gradient(158deg, #dcebe7 0%, #f4ead9 52%, #ead4c5 100%);
+  background-size: cover;
+  background-position: center;
+}
+
+.hero-photo-frame img,
+.side-mini img,
+.gallery-item img,
+.look-photo img,
+.video-thumb img {
+  background: transparent;
+}
+
+/* --- route loading skeleton --- */
+.route-loading {
+  padding-top: 8px;
+}
+
+.skeleton-block {
+  display: block;
+  height: 92px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(100deg, rgba(255, 253, 248, 0.6) 20%, rgba(237, 245, 242, 0.9) 42%, rgba(255, 253, 248, 0.6) 64%);
+  background-size: 220% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+
+.route-skeleton-hero {
+  height: 260px;
+  margin-bottom: 14px;
+}
+
+.route-skeleton-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.route-skeleton-row:last-child {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-block {
+    animation: none;
+  }
+}
+
+/* ============================================================
+   Global search
+   ============================================================ */
+.search-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.search-field {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.search-field .icon {
+  width: 20px;
+  height: 20px;
+  color: var(--teal);
+}
+
+.search-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  border: 0;
+  background: transparent;
+  font-size: 15px;
+  outline: none;
+}
+
+.search-input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.search-field kbd {
+  padding: 2px 7px;
+  border-radius: 7px;
+  border: 1px solid var(--line-strong);
+  color: var(--muted);
+  font-size: 10px;
+  font-family: inherit;
+}
+
+.search-body {
+  min-height: 180px;
+}
+
+.search-group-title {
+  margin: 16px 4px 8px;
+  color: var(--gold);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.search-group-title:first-child {
+  margin-top: 2px;
+}
+
+.search-result {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 11px 12px;
+  margin-bottom: 6px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: var(--surface-2);
+  color: var(--ink);
+  text-align: start;
+  font-family: inherit;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.search-result:hover,
+.search-result.is-active {
+  background: var(--teal-mist);
+  border-color: rgba(47, 115, 121, 0.22);
+}
+
+.search-result .icon:last-child {
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+  margin-inline-start: auto;
+}
+
+.search-result-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  border-radius: 11px;
+  color: var(--teal-deep);
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.search-result-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+
+.search-result-copy strong {
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search-result-copy small {
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search-hint {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 22px 16px;
+  border-radius: 16px;
+  background: var(--surface-2);
+  color: var(--ink-soft);
+}
+
+.search-hint .icon {
+  width: 26px;
+  height: 26px;
+  color: var(--teal);
+}
+
+.search-hint p {
+  margin: 0;
+  font-size: 13px;
+}
+
+.is-search-hit {
+  animation: searchHit 2.2s var(--ease-soft) both;
+  border-radius: var(--radius);
+}
+
+@keyframes searchHit {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(183, 146, 91, 0); }
+  18% { box-shadow: 0 0 0 4px rgba(183, 146, 91, 0.35); }
+  60% { box-shadow: 0 0 0 3px rgba(183, 146, 91, 0.2); }
+}
+
+/* ============================================================
+   Review cards (ركن التمريض › مراجعة)
+   ============================================================ */
+.panel-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 46px 16px;
+  color: var(--ink-soft);
+}
+
+.panel-loading .icon {
+  width: 26px;
+  height: 26px;
+  color: var(--teal);
+  animation: breathe 1.8s ease-in-out infinite;
+}
+
+.review-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.review-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.review-stat {
+  padding: 14px 12px;
+  border: 1px solid rgba(32, 56, 58, 0.06);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  text-align: center;
+}
+
+.review-stat small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.review-stat strong {
+  display: block;
+  margin-top: 4px;
+  color: var(--teal-deep);
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.review-ready {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: var(--teal-mist);
+  color: var(--teal-deep);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.review-card {
+  padding: 22px;
+  border: 1px solid rgba(32, 56, 58, 0.07);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(circle at 100% 0%, rgba(185, 218, 220, 0.35), transparent 46%),
+    var(--surface);
+  box-shadow: var(--shadow-card);
+  animation: pageIn 0.35s var(--ease) both;
+}
+
+.review-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.review-tag {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--gold-soft);
+  color: #7c5f33;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.review-count {
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.review-question {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.55;
+}
+
+.review-answer {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--teal-mist);
+  animation: fadeUp 0.3s var(--ease) both;
+}
+
+.review-answer-label {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--teal);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.review-answer p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.review-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.review-grades {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.review-grades .btn {
+  flex: 1;
+}
+
+.review-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 30px 20px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  text-align: center;
+}
+
+.review-summary .icon {
+  width: 34px;
+  height: 34px;
+  color: var(--teal);
+}
+
+.review-summary h3 {
+  font-size: 18px;
+}
+
+.review-summary p {
+  color: var(--ink-soft);
+  font-size: 13px;
+  max-width: 34ch;
+}
+
+/* ============================================================
+   Small screens: the hero was crowding itself
+   ============================================================ */
+@media (max-width: 760px) {
+  .nursing-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .nursing-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .nursing-tabs > button {
+    flex: 0 0 auto;
+  }
+
+  .review-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .review-question {
+    font-size: 16.5px;
+  }
+}
+
+@media (max-width: 430px) {
+  .home-hero h1 {
+    font-size: clamp(27px, 8.4vw, 36px);
+    line-height: 1.3;
+  }
+
+  .home-hero h1 > span:last-child {
+    font-size: 0.82em;
+  }
+
+  .hero-intro {
+    font-size: 13px;
+  }
+
+  .hero-actions {
+    width: 100%;
+  }
+
+  .hero-actions .btn {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .hero-chips {
+    gap: 6px;
+    margin-top: 14px;
+  }
+
+  .hero-chip {
+    padding: 4px 9px;
+  }
+
+  .hero-scene {
+    min-height: 300px;
+  }
+
+  .hero-photo-frame {
+    height: 300px;
+    border-radius: 130px 130px 24px 24px;
+  }
+
+  .hero-float {
+    transform: scale(0.9);
+    transform-origin: top left;
+  }
+
+  .hero-float-sea {
+    transform-origin: bottom right;
+  }
+
+  .hero-photo-caption {
+    font-size: 10px;
+  }
+
+  .home-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .practical-strip {
+    grid-template-columns: 1fr;
+  }
+
+  .review-actions,
+  .review-grades {
+    flex-direction: column;
+  }
+}
+
+/* --- motion: only where it helps, never on the critical path --- */
+@media (prefers-reduced-motion: no-preference) {
+  .search-result,
+  .review-card {
+    will-change: transform;
+  }
+
+  .home-stat:active,
+  .practical-btn:active,
+  .search-result:active {
+    transform: scale(0.988);
+  }
+}
+
+
+/* ============================================================
+   2.0.0 design pass: contrast, rhythm, touch feel, light motion
+   ============================================================ */
+:root {
+  --muted: #667a78;
+  --ink-soft: #46595b;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+html { scroll-padding-top: 84px; -webkit-tap-highlight-color: transparent; }
+::selection { background: rgba(183, 146, 91, 0.28); }
+html { scrollbar-width: thin; scrollbar-color: rgba(47, 115, 121, 0.35) transparent; }
+
+/* broken images keep the scene calm instead of showing alt text */
+img.img-failed { opacity: 0; }
+img.img-failed + *, .img-failed { }
+
+/* nursing tabs scroll sideways instead of wrapping */
+.nursing-tabs-row { min-width: 0; }
+@media (max-width: 900px) {
+  .nursing-tabs-row { flex-direction: column; align-items: stretch; gap: 8px; }
+  .nursing-tabs { display: flex !important; max-width: 100%; flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
+  .nursing-tabs::-webkit-scrollbar { display: none; }
+  .nursing-tabs > button { flex: 0 0 auto; scroll-snap-align: center; font-size: 12px; }
+  .nursing-tabs-note { text-align: center; }
+}
+
+/* press feedback and focus */
+.btn, .quick-tile, .side-nav-link, .bottom-nav a, .chip, button.card, a.card {
+  transition: transform .18s var(--ease), box-shadow .22s var(--ease), background-color .2s ease, color .2s ease, border-color .2s ease;
+}
+.btn:active, .quick-tile:active, button.card:active, a.card:active { transform: scale(0.97); }
+.btn-primary { box-shadow: 0 10px 22px -14px rgba(23, 77, 83, 0.7); }
+.btn-primary:hover { box-shadow: 0 14px 28px -14px rgba(23, 77, 83, 0.75); }
+
+/* bottom navigation: safe-area, clear active state */
+.bottom-nav { padding-bottom: calc(6px + var(--safe-bottom)); }
+.bottom-nav a.is-active, .bottom-nav a[aria-current="page"] { position: relative; }
+.bottom-nav a.is-active::after, .bottom-nav a[aria-current="page"]::after {
+  content: ""; position: absolute; inset-inline: 38%; bottom: 3px; height: 3px; border-radius: 3px; background: var(--gold);
+}
+
+/* route enter */
+@media (prefers-reduced-motion: no-preference) {
+  #view-root.route-in { animation: routeIn .34s var(--ease) both; }
+  @keyframes routeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .to-top { transition: opacity .25s ease, transform .25s var(--ease); }
+}
+
+/* back to top */
+.to-top {
+  position: fixed; inset-inline-start: 16px; inset-block-end: calc(92px + var(--safe-bottom)); z-index: 40;
+  width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line-strong);
+  background: var(--surface-glass); color: var(--teal-deep); display: grid; place-items: center;
+  box-shadow: var(--shadow-soft); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  opacity: 0; transform: translateY(12px); pointer-events: none; cursor: pointer;
+}
+.to-top.is-visible { opacity: 1; transform: none; pointer-events: auto; }
+.to-top .icon { width: 20px; height: 20px; }
+@media (min-width: 981px) { .to-top { inset-block-end: 24px; } }
+
+/* mobile rhythm: calmer vertical spacing and readable body copy */
+@media (max-width: 560px) {
+  body { font-size: 16px; }
+  .card p, .hero p, .section-heading p { font-size: 15.5px; line-height: 1.85; }
+  .section-heading h2 { font-size: clamp(25px, 7vw, 30px); }
+  .card, .panel { border-radius: 22px; }
+}
+@media (hover: none) {
+  .card:hover, .quick-tile:hover { transform: none; }
+}

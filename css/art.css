@@ -1,0 +1,397 @@
+/* ============================================================
+   Marsa 3.0 — فن خفيف: خلفيات ناعمة متحركة، بطاقات رسومات SVG،
+   اقتباسات، وانتقالات. كله CSS + SVG مضمّن (مفيش صور كبيرة).
+   كل الحركة بتتوقف لو الجهاز طالب تقليل الحركة.
+   ============================================================ */
+
+/* ---------- طبقة الخلفية الناعمة ---------- */
+.art-ambient {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0.85;
+}
+
+.app-shell,
+.bottom-nav,
+.audio-dock,
+dialog.modal,
+.toast-region {
+  position: relative;
+  z-index: 1;
+}
+
+.bottom-nav { z-index: 40; }
+dialog.modal { z-index: 200; }
+.toast-region { z-index: 300; }
+
+.art-glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(38px);
+  opacity: 0.55;
+}
+
+.art-glow-a {
+  width: 320px;
+  height: 320px;
+  inset-block-start: -90px;
+  inset-inline-end: -60px;
+  background: radial-gradient(circle, rgba(185, 218, 220, 0.75), transparent 70%);
+  animation: artDrift 26s ease-in-out infinite alternate;
+}
+
+.art-glow-b {
+  width: 280px;
+  height: 280px;
+  inset-block-end: -80px;
+  inset-inline-start: -70px;
+  background: radial-gradient(circle, rgba(242, 220, 211, 0.8), transparent 70%);
+  animation: artDrift 32s ease-in-out infinite alternate-reverse;
+}
+
+.art-glow-c {
+  width: 240px;
+  height: 240px;
+  inset-block-start: 38%;
+  inset-inline-start: 52%;
+  background: radial-gradient(circle, rgba(236, 223, 199, 0.7), transparent 70%);
+  animation: artDrift 38s ease-in-out infinite alternate;
+}
+
+@keyframes artDrift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(-26px, 22px, 0) scale(1.08); }
+}
+
+/* نجوم الوضع الليلي */
+.art-stars {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.6s var(--ease-soft);
+}
+
+html[data-theme="night"] .art-stars { opacity: 1; }
+html[data-theme="night"] .art-glow { opacity: 0.35; }
+
+.art-star {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #f4efe2;
+  box-shadow: 0 0 6px rgba(244, 239, 226, 0.85);
+  animation: artTwinkle 4.5s ease-in-out infinite;
+}
+
+@keyframes artTwinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+/* ---------- شريط الفن في الرئيسية ---------- */
+.art-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 4px 0 2px;
+}
+
+.art-card {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  gap: 6px;
+  align-content: end;
+  min-height: 150px;
+  padding: 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+  text-decoration: none;
+  color: inherit;
+}
+
+.art-card svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.art-card-copy {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 2px;
+}
+
+.art-card-copy strong {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  color: var(--teal-deep);
+}
+
+.art-card-copy small {
+  font-size: 0.76rem;
+  color: var(--ink-soft);
+}
+
+.art-card::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 74%;
+  background: linear-gradient(180deg, transparent, rgba(11, 26, 29, 0.5) 42%, rgba(11, 26, 29, 0.84));
+  pointer-events: none;
+}
+
+.art-card-copy strong {
+  color: #fdfaf3;
+  text-shadow: 0 1px 10px rgba(8, 20, 23, 0.65);
+}
+
+.art-card-copy small {
+  color: rgba(253, 250, 243, 0.86);
+  text-shadow: 0 1px 8px rgba(8, 20, 23, 0.6);
+}
+
+html[data-theme="night"] .art-card-copy strong { color: #f6e7c8; }
+html[data-theme="night"] .art-card-copy small { color: rgba(246, 231, 200, 0.78); }
+
+/* البحر */
+.art-sea .art-wave {
+  animation: artWave 7s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+.art-sea .art-wave:nth-of-type(2) { animation-duration: 9s; animation-delay: -1.5s; }
+.art-sea .art-wave:nth-of-type(3) { animation-duration: 11s; animation-delay: -3s; }
+.art-sea .art-sun { animation: artBob 8s ease-in-out infinite; }
+
+@keyframes artWave {
+  0%, 100% { transform: translateX(0) translateY(0); }
+  50% { transform: translateX(-10px) translateY(2px); }
+}
+
+@keyframes artBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+/* القطة */
+.art-cat .art-tail {
+  transform-origin: 68% 78%;
+  animation: artTail 5.5s ease-in-out infinite;
+}
+.art-cat .art-eye { animation: artBlink 6s steps(1, end) infinite; }
+
+@keyframes artTail {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(9deg); }
+}
+
+@keyframes artBlink {
+  0%, 92%, 100% { opacity: 1; }
+  94%, 98% { opacity: 0.15; }
+}
+
+/* النجوم والشِعر */
+.art-stars-card .art-spark { animation: artTwinkle 5s ease-in-out infinite; }
+.art-stars-card .art-spark:nth-of-type(2) { animation-delay: -1.6s; }
+.art-stars-card .art-spark:nth-of-type(3) { animation-delay: -3.1s; }
+.art-stars-card .art-moon { animation: artBob 10s ease-in-out infinite; }
+
+/* الشمعة */
+.art-candle .art-flame {
+  transform-origin: 50% 100%;
+  animation: artFlame 3.4s ease-in-out infinite;
+}
+.art-candle .art-halo { animation: artHalo 4.5s ease-in-out infinite; }
+
+@keyframes artFlame {
+  0%, 100% { transform: scaleY(1) scaleX(1); opacity: 0.95; }
+  50% { transform: scaleY(1.12) scaleX(0.94); opacity: 1; }
+}
+
+@keyframes artHalo {
+  0%, 100% { opacity: 0.35; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(1.06); }
+}
+
+/* ---------- كارت اقتباس / آية ---------- */
+.art-quote {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  gap: 8px;
+  padding: 22px 22px 18px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(150deg, var(--teal-mist), var(--surface) 58%, var(--sand-soft));
+  border: 1px solid var(--line);
+}
+
+html[data-theme="night"] .art-quote {
+  background: linear-gradient(150deg, #16262b, #141e22 60%, #1b2430);
+}
+
+.art-quote-ayah {
+  margin: 0;
+  font-family: var(--font-quran);
+  font-size: 1.32rem;
+  line-height: 2.3;
+  color: var(--teal-darkest);
+  text-align: center;
+}
+
+html[data-theme="night"] .art-quote-ayah { color: var(--gold-soft); }
+
+.art-quote-src {
+  margin: 0;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
+.art-quote-line {
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  line-height: 2;
+  color: var(--teal-deep);
+}
+
+html[data-theme="night"] .art-quote-line { color: var(--ink); }
+
+.art-quote-mark {
+  justify-self: center;
+  color: var(--gold);
+  opacity: 0.7;
+}
+
+.art-quote-mark .icon { width: 22px; height: 22px; }
+
+/* ---------- انتقالات أوضح بين الصفحات ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  #view-root.route-in > .page > * {
+    animation: artRise 0.45s var(--ease) both;
+  }
+
+  #view-root.route-in > .page > *:nth-child(2) { animation-delay: 0.05s; }
+  #view-root.route-in > .page > *:nth-child(3) { animation-delay: 0.1s; }
+  #view-root.route-in > .page > *:nth-child(4) { animation-delay: 0.14s; }
+  #view-root.route-in > .page > *:nth-child(5) { animation-delay: 0.18s; }
+
+  .art-card:hover { transform: translateY(-2px); }
+  .art-card { transition: transform 0.25s var(--ease); }
+}
+
+@keyframes artRise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- احترام تقليل الحركة ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .art-glow,
+  .art-star,
+  .art-wave,
+  .art-sun,
+  .art-tail,
+  .art-eye,
+  .art-spark,
+  .art-moon,
+  .art-flame,
+  .art-halo,
+  #view-root.route-in > .page > * {
+    animation: none !important;
+  }
+
+  .art-ambient { opacity: 0.5; }
+}
+
+@media (max-width: 560px) {
+  .art-card { min-height: 132px; padding: 12px; }
+  .art-quote-ayah { font-size: 1.18rem; }
+}
+
+/* ---------- بديل صورة الواجهة (الملف الأصلي ناقص) ---------- */
+.hero-art-fallback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.hero-photo-frame {
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-photo-shade {
+  position: relative;
+  z-index: 2;
+}
+
+.hero-photo-caption {
+  position: relative;
+  z-index: 3;
+}
+
+/* ---------- تباين الوضع الليلي للأزرار والبطاقات السريعة ---------- */
+html[data-theme="night"] .mobile-icon-btn {
+  color: var(--ink-soft);
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+html[data-theme="night"] .quick-tile {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.09);
+  box-shadow: var(--shadow-soft);
+}
+
+html[data-theme="night"] .quick-tile:hover {
+  background: rgba(255, 255, 255, 0.09);
+}
+
+html[data-theme="night"] .quick-icon-teal {
+  color: #a9dcd6;
+  background: rgba(127, 202, 194, 0.16);
+}
+
+html[data-theme="night"] .quick-icon-sand {
+  color: #e7cf9f;
+  background: rgba(231, 207, 159, 0.16);
+}
+
+html[data-theme="night"] .quick-icon-coral {
+  color: #f0bfa8;
+  background: rgba(223, 160, 135, 0.16);
+}
+
+html[data-theme="night"] .quick-copy small {
+  color: var(--ink-soft);
+}
+
+html[data-theme="night"] .hero-float {
+  color: var(--ink);
+  background: rgba(18, 30, 34, 0.82);
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 18px 34px -24px rgba(0, 0, 0, 0.7);
+}
+
+html[data-theme="night"] .hero-float small,
+html[data-theme="night"] .hero-float span {
+  color: var(--ink-soft);
+}
+
+html[data-theme="night"] .hero-float strong {
+  color: var(--ink);
+}

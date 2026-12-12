@@ -1,0 +1,687 @@
+/* ============================================================
+   Marsa — مساعد مَرْسَى (شات)
+   شات كامل: رسايل فوق بعض، رد streaming، تاريخ محادثات، مسح،
+   وإعدادات مزوّد + مفتاح API بيتخزن على الجهاز بس.
+   ============================================================ */
+(function () {
+  "use strict";
+
+  window.MarsaPages = window.MarsaPages || {};
+
+  const UI = window.MarsaUI;
+  const CONFIG_KEY = "marsa_chat_config_v1";
+  const TEST_BUILD = Boolean(window.MARSA_TEST_BUILD);
+  const HISTORY_KEY = "marsa_chat_history_v1";
+  const MAX_HISTORY = 30;
+
+  const PROVIDERS = {
+    deepseek: {
+      label: "DeepSeek",
+      endpoint: "https://api.deepseek.com/v1",
+      model: "deepseek-chat",
+      hint: "مفتاح من platform.deepseek.com — بيبدأ بـ sk-.",
+      keyUrl: "https://platform.deepseek.com/api_keys"
+    },
+    openai: {
+      label: "OpenAI",
+      endpoint: "https://api.openai.com/v1",
+      model: "gpt-4o-mini",
+      hint: "مفتاح من platform.openai.com — بيبدأ بـ sk-.",
+      keyUrl: "https://platform.openai.com/api-keys"
+    },
+    gemini: {
+      label: "Google Gemini",
+      endpoint: "https://generativelanguage.googleapis.com/v1beta/openai",
+      model: "gemini-2.5-flash",
+      hint: "مفتاح من Google AI Studio (aistudio.google.com).",
+      keyUrl: "https://aistudio.google.com/app/apikey"
+    },
+    custom: {
+      label: "مزوّد آخر متوافق مع OpenAI",
+      endpoint: "",
+      model: "",
+      hint: "أي رابط بيوفر /chat/completions (مثال: OpenRouter أو Groq).",
+      keyUrl: ""
+    }
+  };
+
+  const SYSTEM_PROMPT = [
+    "أنتِ «مساعد مَرْسَى»، مساعدة عربية هادية لطالبة تمريض.",
+    "أسلوبك:",
+    "١) أي مصطلح إنجليزي تشرحيه، اكتبيه بالشكل ده: English term — النطق بالعربي — المعنى بالعربي. مثال: Hypertension — هايبرتِنشِن — ارتفاع ضغط الدم.",
+    "٢) الإجابة تكون أجزاء صغيرة: جمل قصيرة، نقاط، وكل نقطة فكرة واحدة. لو الشرح طويل، قسميه بعناوين واضحة.",
+    "٣) في الآخر اقترحي سؤال مراجعة واحد سريع على اللي شرحته.",
+    "٤) لو السؤال فيه أكتر من جزء، خدي جزء واحد في المرة واسأليها تكمل.",
+    "٥) متديش تشخيص طبي لحالة حقيقية ولا جرعات دواء لمريض بعينه؛ قولي إن ده محتاج إشراف الدكتور/الممرضة المسؤولة.",
+    "٦) متتكلميش في فلوس البيت ولا تفاصيل شخصية حسّاسة. لو السؤال خارج الدراسة، رجّعيها بهدوء للمذاكرة.",
+    "٧) لو مش متأكدة من معلومة، قولي مش متأكدة بدل ما تخترعي.",
+    "اتكلمي عربي مبسط (فصحى سهلة أو مصري خفيف)، وبدون مبالغة ولا تملّق."
+  ].join("\n");
+
+  let messageCounter = 0;
+
+  function nextMessageId() {
+    messageCounter += 1;
+    return `m-${Date.now().toString(36)}-${messageCounter}`;
+  }
+
+  const state = {
+    config: loadConfig(),
+    chats: loadChats(),
+    activeId: "",
+    streaming: false,
+    controller: null,
+    error: ""
+  };
+
+  /* ---------- storage ---------- */
+
+  function readJSON(key, fallback) {
+    try {
+      const raw = window.localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (error) {
+      return fallback;
+    }
+  }
+
+  function writeJSON(key, value) {
+    try {
+      window.localStorage.setItem(key, JSON.stringify(value));
+      return true;
+    } catch (error) {
+      UI.toast("تعذّر الحفظ على هذا المتصفح.", "warning");
+      return false;
+    }
+  }
+
+  function loadConfig() {
+    const saved = readJSON(CONFIG_KEY, null) || window.MARSA_AI_DEFAULT || {};
+    if (TEST_BUILD) {
+      return {
+        provider: PROVIDERS[saved.provider] ? saved.provider : "gemini",
+        endpoint: "",
+        model: "",
+        key: ""
+      };
+    }
+    const provider = PROVIDERS[saved.provider] ? saved.provider : "deepseek";
+    const preset = PROVIDERS[provider];
+    return {
+      provider,
+      endpoint: String(saved.endpoint || preset.endpoint || "").trim().replace(/\/+$/, ""),
+      model: String(saved.model || preset.model || "").trim(),
+      key: String(saved.key || "").trim()
+    };
+  }
+
+  function forgetStoredKey() {
+    if (!TEST_BUILD) return;
+    try {
+      const saved = readJSON(CONFIG_KEY, null);
+      if (saved && (saved.key || saved.apiKey || saved.token)) {
+        delete saved.key;
+        delete saved.apiKey;
+        delete saved.token;
+        writeJSON(CONFIG_KEY, saved);
+      }
+    } catch (error) {
+      /* ignore */
+    }
+  }
+
+  function saveConfig(patch) {
+    state.config = Object.assign({}, state.config, patch || {});
+    const preset = PROVIDERS[state.config.provider];
+    if (preset) {
+      state.config.endpoint = String(state.config.endpoint || preset.endpoint || "").trim().replace(/\/+$/, "");
+      state.config.model = String(state.config.model || preset.model || "").trim();
+    }
+    writeJSON(CONFIG_KEY, state.config);
+    return state.config;
+  }
+
+  function loadChats() {
+    const list = readJSON(HISTORY_KEY, []);
+    return Array.isArray(list) ? list.filter((chat) => chat && Array.isArray(chat.messages)) : [];
+  }
+
+  function persistChats() {
+    state.chats = state.chats.slice(0, MAX_HISTORY);
+    writeJSON(HISTORY_KEY, state.chats);
+  }
+
+  function activeChat() {
+    let chat = state.chats.find((item) => item.id === state.activeId);
+    if (!chat) {
+      chat = newChat();
+    }
+    return chat;
+  }
+
+  function newChat() {
+    const chat = { id: `chat-${Date.now().toString(36)}`, title: "محادثة جديدة", createdAt: new Date().toISOString(), messages: [] };
+    state.chats.unshift(chat);
+    state.activeId = chat.id;
+    persistChats();
+    return chat;
+  }
+
+  /* ---------- helpers ---------- */
+
+  function configured() {
+    const config = state.config;
+    return Boolean(config.endpoint && config.model && config.key);
+  }
+
+  function endpointFor(config) {
+    const base = String(config.endpoint || "").replace(/\/+$/, "");
+    if (/\/chat\/completions$/.test(base)) return base;
+    return `${base}/chat/completions`;
+  }
+
+  function validEndpoint(endpoint) {
+    return /^https:\/\/[^\s]+$/i.test(endpoint) || /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//i.test(endpoint);
+  }
+
+  function timeLabel(iso) {
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) return "";
+    return UI.formatDate(date, { day: "numeric", month: "short" }) + " • " + UI.formatTime(date);
+  }
+
+  function renderMarkdownLite(text) {
+    const safe = UI.escapeHTML(String(text || ""));
+    return safe
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/(^|\n)[-•]\s+/g, "$1• ")
+      .replace(/\n/g, "<br>");
+  }
+
+  function friendlyError(error) {
+    const message = String((error && error.message) || error || "");
+    if (/abort/i.test(message)) return "";
+    if (/401|403|invalid.*key|unauthor/i.test(message)) return "المفتاح مش مقبول. راجعي المفتاح في الإعدادات (أو جدديه من حساب المزوّد).";
+    if (/429|quota|rate limit/i.test(message)) return "المزوّد رفض الطلب مؤقتًا (حد استخدام). استني شوية وجرّبي تاني.";
+    if (/Failed to fetch|network|Load failed/i.test(message)) return "مفيش اتصال إنترنت، أو المزوّد رافض الطلبات من المتصفح.";
+    if (/404/.test(message)) return "رابط المزوّد أو اسم الموديل غلط. راجعي الإعدادات.";
+    if (/INVALID_ARGUMENT|400/.test(message)) return "المزوّد رفض شكل الطلب. جرّبي تاني، ولو اتكرر غيّري الموديل من الإعدادات.";
+    return message || "حصلت مشكلة في الطلب.";
+  }
+
+  /* ---------- streaming ---------- */
+
+  async function streamReply(chat, onDelta) {
+    const config = state.config;
+    const history = chat.messages
+      .filter((message) => !message.pending && String(message.content || "").trim())
+      .map((message) => ({ role: message.role, content: message.content }));
+    const messages = [{ role: "system", content: SYSTEM_PROMPT }].concat(history);
+
+    state.controller = new AbortController();
+    const response = await fetch(endpointFor(config), {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${config.key}`
+      },
+      body: JSON.stringify({ model: config.model, messages, temperature: 0.6, stream: true }),
+      signal: state.controller.signal
+    });
+
+    if (!response.ok) {
+      let detail = "";
+      try {
+        detail = await response.text();
+      } catch (error) {
+        detail = "";
+      }
+      throw new Error(`HTTP ${response.status}: ${detail.slice(0, 200)}`);
+    }
+
+    if (!response.body || !response.body.getReader) {
+      const raw = await response.text();
+      const text = parseWhole(raw);
+      if (text) onDelta(text);
+      return;
+    }
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder("utf-8");
+    let buffer = "";
+    let full = "";
+
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const parts = buffer.split("\n\n");
+      buffer = parts.pop() || "";
+      parts.forEach((part) => {
+        part.split("\n").forEach((line) => {
+          const trimmed = line.trim();
+          if (!trimmed.startsWith("data:")) return;
+          const payload = trimmed.slice(5).trim();
+          if (!payload || payload === "[DONE]") return;
+          try {
+            const json = JSON.parse(payload);
+            const choice = json.choices && json.choices[0];
+            const delta = choice && ((choice.delta && choice.delta.content) || (choice.message && choice.message.content));
+            if (typeof delta === "string" && delta) {
+              full += delta;
+              onDelta(delta, full);
+            }
+          } catch (error) {
+            /* جزء ناقص، بيتكمّل في القراءة اللي بعدها */
+          }
+        });
+      });
+    }
+    if (!full) throw new Error("وصل رد فارغ من المزوّد. جرّبي تاني أو غيّري الموديل.");
+  }
+
+  function parseWhole(raw) {
+    try {
+      const data = JSON.parse(raw);
+      const choice = data.choices && data.choices[0];
+      const content = choice && ((choice.message && choice.message.content) || choice.text);
+      return typeof content === "string" ? content.trim() : "";
+    } catch (error) {
+      return "";
+    }
+  }
+
+  async function send(text) {
+    if (TEST_BUILD) {
+      UI.toast("الشات الخارجي مقفول في نسخة الاختبار.", "warning");
+      return;
+    }
+    const content = String(text || "").trim();
+    if (!content || state.streaming) return;
+    if (!configured()) {
+      state.error = "محتاجة مفتاح API الأول. من الإعدادات اختاري المزوّد وحطي المفتاح (بيتخزن على الجهاز بس).";
+      paint();
+      openSettings();
+      return;
+    }
+    state.error = "";
+    const chat = activeChat();
+    chat.messages.push({ id: nextMessageId(), role: "user", content, at: new Date().toISOString() });
+    if (chat.messages.length === 1) chat.title = content.slice(0, 48);
+    const reply = { id: nextMessageId(), role: "assistant", content: "", at: new Date().toISOString(), pending: true };
+    chat.messages.push(reply);
+    state.streaming = true;
+    paint();
+
+    try {
+      await streamReply(chat, (delta, full) => {
+        reply.content = full;
+        const bubble = document.querySelector(`[data-msg="${reply.id}"] .chat-bubble-text`);
+        if (bubble) bubble.innerHTML = renderMarkdownLite(reply.content);
+      });
+      reply.pending = false;
+    } catch (error) {
+      reply.pending = false;
+      if (!/abort/i.test(String(error && error.message))) {
+        state.error = friendlyError(error);
+      }
+      if (!reply.content) {
+        chat.messages = chat.messages.filter((message) => message !== reply);
+      }
+    } finally {
+      state.streaming = false;
+      state.controller = null;
+      persistChats();
+      paint();
+    }
+  }
+
+  /* ---------- settings ---------- */
+
+  function openSettings() {
+    if (TEST_BUILD) {
+      UI.openModal({
+        eyebrow: "إعدادات المساعد",
+        title: "الشات مش متاح في نسخة الاختبار",
+        size: "narrow",
+        body: `
+          <p class="chat-note">${UI.icon("lock")} النسخة دي للتجربة المحلية، فمفيش فيها شات خارجي ومفيش مكان لإدخال مفتاح. كل بياناتك التانية (الملاحظات، المحتوى، التذكيرات، اليوميات) شغالة عادي.</p>
+          <p class="chat-note">لو حبيتي تفعّلي المساعد بعدين، بيتم بمفتاح خاص بيكِ على جهازك، ومش بيتحفظ ولا بيتصدّر في أي نسخة احتياطية.</p>
+          <div class="modal-actions">
+            <button class="btn btn-primary" type="button" data-close-modal>تمام</button>
+          </div>
+        `
+      });
+      return;
+    }
+    const config = state.config;
+    const preset = PROVIDERS[config.provider] || PROVIDERS.deepseek;
+    UI.openModal({
+      eyebrow: "إعدادات المساعد",
+      title: "المزوّد والمفتاح",
+      size: "narrow",
+      body: `
+        <form class="chat-settings" data-chat-settings>
+          <label class="field">
+            <span>المزوّد</span>
+            <select class="input select" name="provider" data-chat-provider>
+              ${Object.keys(PROVIDERS).map((id) => `<option value="${id}" ${id === config.provider ? "selected" : ""}>${UI.escapeHTML(PROVIDERS[id].label)}</option>`).join("")}
+            </select>
+          </label>
+          <p class="chat-hint" data-chat-provider-hint>${UI.escapeHTML(preset.hint)}</p>
+          <label class="field">
+            <span>مفتاح API</span>
+            <input class="input" type="password" name="key" autocomplete="off" spellcheck="false" dir="ltr" placeholder="sk-..." value="${UI.escapeAttr(config.key)}">
+          </label>
+          <label class="field">
+            <span>رابط المزوّد</span>
+            <input class="input" type="url" name="endpoint" dir="ltr" value="${UI.escapeAttr(config.endpoint)}">
+          </label>
+          <label class="field">
+            <span>اسم الموديل</span>
+            <input class="input" name="model" dir="ltr" value="${UI.escapeAttr(config.model)}">
+          </label>
+          <p class="chat-note">${UI.icon("lock")} المفتاح بيتخزن في متصفح جهازك بس (localStorage)، ومش بيتبعت لأي مكان غير مزوّد الخدمة اللي تختاريه وقت الطلب.</p>
+          <div class="chat-settings-actions">
+            <button class="btn btn-primary btn-sm" type="submit">${UI.icon("check")} حفظ</button>
+            <button class="btn btn-ghost btn-sm" type="button" data-chat-test>${UI.icon("activity")} اختبري الاتصال</button>
+            <button class="btn btn-ghost btn-sm danger" type="button" data-chat-forget>${UI.icon("trash")} امسحي المفتاح</button>
+          </div>
+          <p class="chat-test-result" data-chat-test-result hidden></p>
+        </form>
+      `,
+      onMount(body) {
+        const providerSelect = body.querySelector("[data-chat-provider]");
+        const endpointInput = body.querySelector("input[name=endpoint]");
+        const modelInput = body.querySelector("input[name=model]");
+        const hint = body.querySelector("[data-chat-provider-hint]");
+        providerSelect.addEventListener("change", () => {
+          const next = PROVIDERS[providerSelect.value];
+          if (!next) return;
+          if (next.endpoint) endpointInput.value = next.endpoint;
+          if (next.model) modelInput.value = next.model;
+          hint.textContent = next.hint;
+        });
+        body.addEventListener("click", async (event) => {
+          if (event.target.closest("[data-chat-forget]")) {
+            saveConfig({ key: "" });
+            UI.toast("مسحنا المفتاح من الجهاز.");
+            UI.closeModal();
+            paint();
+            return;
+          }
+          if (event.target.closest("[data-chat-test]")) {
+            const out = body.querySelector("[data-chat-test-result]");
+            const form = body.querySelector("[data-chat-settings]");
+            const probe = {
+              provider: providerSelect.value,
+              endpoint: form.elements.endpoint.value.trim(),
+              model: form.elements.model.value.trim(),
+              key: form.elements.key.value.trim()
+            };
+            if (!probe.key || !probe.endpoint || !probe.model) {
+              if (out) {
+                out.hidden = false;
+                out.textContent = "كمّلي المفتاح والرابط واسم الموديل الأول.";
+              }
+              return;
+            }
+            if (!validEndpoint(probe.endpoint)) {
+              if (out) {
+                out.hidden = false;
+                out.textContent = "الرابط لازم يبدأ بـ https://.";
+              }
+              return;
+            }
+            if (out) {
+              out.hidden = false;
+              out.textContent = "بنجرب الاتصال…";
+            }
+            try {
+              const response = await fetch(endpointFor(probe), {
+                method: "POST",
+                headers: { "Content-Type": "application/json", Authorization: `Bearer ${probe.key}` },
+                body: JSON.stringify({
+                  model: probe.model,
+                  messages: [{ role: "user", content: "قولي كلمة: تمام" }],
+                  max_tokens: 16
+                })
+              });
+              if (!response.ok) {
+                const detail = await response.text();
+                throw new Error(`HTTP ${response.status}: ${detail.slice(0, 120)}`);
+              }
+              if (out) out.textContent = "الاتصال شغال والمفتاح مقبول. اضغطي حفظ.";
+            } catch (error) {
+              if (out) out.textContent = friendlyError(error);
+            }
+          }
+        });
+        body.addEventListener("submit", (event) => {
+          const form = event.target.closest("[data-chat-settings]");
+          if (!form) return;
+          event.preventDefault();
+          const endpoint = form.elements.endpoint.value.trim();
+          if (!validEndpoint(endpoint)) {
+            UI.toast("الرابط لازم يبدأ بـ https://.", "warning");
+            return;
+          }
+          saveConfig({
+            provider: form.elements.provider.value,
+            endpoint,
+            model: form.elements.model.value.trim(),
+            key: form.elements.key.value.trim()
+          });
+          UI.closeModal();
+          UI.toast("حفظنا الإعدادات على جهازك.", "success");
+          paint();
+        });
+      }
+    });
+  }
+
+  /* ---------- view ---------- */
+
+  function messageHTML(message) {
+    const mine = message.role === "user";
+    return `
+      <div class="chat-row ${mine ? "is-me" : "is-bot"}" data-msg="${UI.escapeAttr(message.id || message.at || "")}">
+        ${mine ? "" : `<span class="chat-avatar">${UI.icon("sparkles")}</span>`}
+        <div class="chat-bubble ${message.pending ? "is-pending" : ""}">
+          <div class="chat-bubble-text">${renderMarkdownLite(message.content)}</div>
+          ${message.pending ? `<span class="chat-caret" aria-hidden="true"></span>` : ""}
+        </div>
+      </div>
+    `;
+  }
+
+  function historyHTML() {
+    if (!state.chats.length) {
+      return `<p class="chat-empty">مفيش محادثات محفوظة لسه.</p>`;
+    }
+    return state.chats.map((chat) => `
+      <button class="chat-history-item ${chat.id === state.activeId ? "is-active" : ""}" type="button" data-chat-open="${UI.escapeAttr(chat.id)}">
+        <span class="chat-history-copy">
+          <strong>${UI.escapeHTML(chat.title || "محادثة")}</strong>
+          <small>${UI.escapeHTML(timeLabel(chat.createdAt))} • ${UI.toArabicDigits(chat.messages.length)} رسالة</small>
+        </span>
+        <span class="chat-history-del" data-chat-delete="${UI.escapeAttr(chat.id)}" role="button" aria-label="حذف المحادثة">${UI.icon("trash")}</span>
+      </button>
+    `).join("");
+  }
+
+  function paint() {
+    const host = document.getElementById("chat-app");
+    if (!host) return;
+    const chat = activeChat();
+    const config = state.config;
+    const providerLabel = (PROVIDERS[config.provider] || {}).label || "—";
+    host.innerHTML = `
+      <div class="chat-shell">
+        <header class="chat-head">
+          <div class="chat-head-copy">
+            <span class="eyebrow eyebrow-teal">مساعد مَرْسَى</span>
+            <h1>اسألي أي حاجة في دراستك.</h1>
+            <p class="chat-status ${configured() ? "is-on" : "is-off"}">
+              ${TEST_BUILD ? `${UI.icon("lock")} مقفول في نسخة الاختبار` : configured() ? `${UI.icon("check")} متصل بـ ${UI.escapeHTML(providerLabel)} • ${UI.escapeHTML(config.model)}` : `${UI.icon("key")} محتاج مفتاح API الأول`}
+            </p>
+          </div>
+          <div class="chat-head-actions">
+            <button class="btn btn-ghost btn-sm" type="button" data-chat-settings>${UI.icon("settings")} الإعدادات</button>
+            <button class="btn btn-soft btn-sm" type="button" data-chat-new>${UI.icon("plus")} محادثة جديدة</button>
+          </div>
+        </header>
+
+        ${TEST_BUILD ? `
+          <div class="chat-banner">
+            ${UI.icon("lock")}
+            <div>
+              <strong>المساعد الخارجي مقفول في نسخة الاختبار.</strong>
+              <p>مفيش أي مفتاح بيتقبل أو بيتخزن أو بيتصدّر هنا. باقي التطبيق شغال عادي وكل بياناتك محفوظة على جهازك.</p>
+            </div>
+            <button class="btn btn-ghost btn-sm" type="button" data-chat-settings>ليه؟</button>
+          </div>
+        ` : configured() ? "" : `
+          <div class="chat-banner">
+            ${UI.icon("key")}
+            <div>
+              <strong>المساعد محتاج مفتاح من مزوّد خدمة.</strong>
+              <p>اختاري DeepSeek أو OpenAI أو Gemini، وحطي المفتاح في الإعدادات. المفتاح بيتخزن على جهازك بس.</p>
+            </div>
+            <button class="btn btn-primary btn-sm" type="button" data-chat-settings>افتحي الإعدادات</button>
+          </div>
+        `}
+
+        ${state.error ? `<div class="chat-error">${UI.icon("alert")} ${UI.escapeHTML(state.error)}</div>` : ""}
+
+        <div class="chat-layout">
+          <section class="chat-thread" data-chat-thread aria-live="polite">
+            ${chat.messages.length ? chat.messages.map(messageHTML).join("") : `
+              <div class="chat-welcome">
+                ${UI.icon("sparkles")}
+                <strong>ابدئي بسؤال صغير.</strong>
+                <p>مثال: «اشرحيلي الفرق بين Systolic و Diastolic»، أو «لخّصيلي علامات الجفاف في نقاط».</p>
+                <div class="chat-suggests">
+                  <button type="button" class="chat-suggest" data-chat-suggest="اشرحيلي Hypertension بنطقه ومعناه، وبعدين سؤال مراجعة">Hypertension</button>
+                  <button type="button" class="chat-suggest" data-chat-suggest="لخّصيلي علامات الجفاف في خمس نقاط صغيرة">علامات الجفاف</button>
+                  <button type="button" class="chat-suggest" data-chat-suggest="إيه الفرق بين Intravenous و Intramuscular؟ اشرحيهم بالنطق">طرق الحقن</button>
+                </div>
+              </div>
+            `}
+          </section>
+
+          <aside class="chat-history">
+            <div class="chat-history-head">
+              <span class="eyebrow">محادثاتك</span>
+              <button class="chat-clear" type="button" data-chat-clear-all>${UI.icon("trash")} امسحي الكل</button>
+            </div>
+            <div class="chat-history-list">${historyHTML()}</div>
+          </aside>
+        </div>
+
+        <form class="chat-composer" data-chat-form>
+          <textarea class="chat-input" data-chat-input rows="1" placeholder="اكتبي سؤالك…" aria-label="رسالتك"></textarea>
+          ${state.streaming
+            ? `<button class="btn btn-ghost chat-send" type="button" data-chat-stop>${UI.icon("pause")} وقفي</button>`
+            : `<button class="btn btn-primary chat-send" type="submit">${UI.icon("send")} إرسال</button>`}
+        </form>
+      </div>
+    `;
+    const thread = host.querySelector("[data-chat-thread]");
+    if (thread) thread.scrollTop = thread.scrollHeight;
+    const input = host.querySelector("[data-chat-input]");
+    if (input && !state.streaming) input.focus({ preventScroll: true });
+  }
+
+  /* ---------- mount ---------- */
+
+  function mount(root) {
+    const host = document.getElementById("chat-app");
+    if (!host) return;
+    if (!state.activeId) {
+      if (state.chats.length) state.activeId = state.chats[0].id;
+      else newChat();
+    }
+    paint();
+
+    root.addEventListener("click", (event) => {
+      if (event.target.closest("[data-chat-settings]")) {
+        openSettings();
+        return;
+      }
+      if (event.target.closest("[data-chat-new]")) {
+        newChat();
+        paint();
+        return;
+      }
+      const suggest = event.target.closest("[data-chat-suggest]");
+      if (suggest) {
+        send(suggest.dataset.chatSuggest);
+        return;
+      }
+      const open = event.target.closest("[data-chat-open]");
+      if (open) {
+        state.activeId = open.dataset.chatOpen;
+        paint();
+        return;
+      }
+      const remove = event.target.closest("[data-chat-delete]");
+      if (remove) {
+        event.stopPropagation();
+        const id = remove.dataset.chatDelete;
+        state.chats = state.chats.filter((chat) => chat.id !== id);
+        if (state.activeId === id) state.activeId = state.chats[0] ? state.chats[0].id : "";
+        persistChats();
+        if (!state.activeId) newChat();
+        paint();
+        return;
+      }
+      if (event.target.closest("[data-chat-clear-all]")) {
+        state.chats = [];
+        state.activeId = "";
+        persistChats();
+        newChat();
+        paint();
+        return;
+      }
+      if (event.target.closest("[data-chat-stop]")) {
+        if (state.controller) state.controller.abort();
+        return;
+      }
+    });
+
+    root.addEventListener("submit", (event) => {
+      const form = event.target.closest("[data-chat-form]");
+      if (!form) return;
+      event.preventDefault();
+      const input = form.querySelector("[data-chat-input]");
+      const value = input ? input.value : "";
+      if (input) input.value = "";
+      send(value);
+    });
+
+    root.addEventListener("keydown", (event) => {
+      const input = event.target.closest("[data-chat-input]");
+      if (!input) return;
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        const value = input.value;
+        input.value = "";
+        send(value);
+      }
+    });
+  }
+
+  forgetStoredKey();
+
+  window.MarsaPages.chat = { render, mount };
+  window.MarsaChat = { send, openSettings, config: () => state.config, chats: () => state.chats };
+
+  function render() {
+    return `
+      <div class="page page-width chat-page">
+        <div id="chat-app"></div>
+      </div>
+    `;
+  }
+})();

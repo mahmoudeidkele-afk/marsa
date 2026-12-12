@@ -1,0 +1,72 @@
+{
+  "id": "./",
+  "name": "مَرْسَى — مساحة هادئة",
+  "short_name": "مَرْسَى",
+  "description": "مساحة هادئة: ركن التمريض وأدواته، القرآن والأدعية، البحر والسفر، الموضة، والعافية والميزانية والأمان وترتيب الحياة.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./#/daily",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#f6f1e8",
+  "theme_color": "#f6f1e8",
+  "categories": ["lifestyle", "education", "health"],
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "ركن التمريض",
+      "short_name": "التمريض",
+      "description": "الفيديوهات والملاحظات والجدول والمهام",
+      "url": "./#/nursing",
+      "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "القرآن والأدعية",
+      "short_name": "القرآن",
+      "description": "المصحف الكامل، الختمة والأذكار",
+      "url": "./#/quran",
+      "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "ركن الذكرى",
+      "short_name": "الذكرى",
+      "description": "شمعة ودعاء ورسائل لمن تحبين",
+      "url": "./#/memorial",
+      "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "مساحات مَرْسَى",
+      "short_name": "مساحاتي",
+      "description": "الخزانة، الأفكار، العافية، الميزانية، الأمان والترتيب",
+      "url": "./#/spaces",
+      "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}
