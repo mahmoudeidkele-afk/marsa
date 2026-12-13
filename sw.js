@@ -4,7 +4,7 @@
    غير نت. الملفات الصوتية الخارجية مش بتتخزن (بتتسمع من النت).
    غيّر VERSION لو غيّرت أي ملف عشان التحديث ينزل للناس.
    ============================================================ */
-const VERSION = "3.1.2";
+const VERSION = "3.2.0";
 const CACHE = "marsa-shell-" + VERSION;
 
 const PRECACHE = [
@@ -57,9 +57,11 @@ const PRECACHE = [
   "./js/ai-chat.js",
   "./js/ai-config.js",
   "./js/ai.js",
+  "./js/alarm.js",
   "./js/app.js",
   "./js/audio.js",
   "./js/you.js",
+  "./js/background.js",
   "./js/backup.js",
   "./js/content-db.js",
   "./js/content.js",
@@ -165,6 +167,32 @@ self.addEventListener("fetch", (event) => {
           return response;
         })
         .catch(() => caches.match("./index.html"));
+    })
+  );
+});
+
+/* إشعارات المنبه من الصفحة */
+self.addEventListener("message", (event) => {
+  const data = event.data || {};
+  if (data.type !== "marsa-notify") return;
+  event.waitUntil(
+    self.registration.showNotification(data.title || "مَرْسَى", {
+      body: data.body || "",
+      icon: "./assets/icon-192.png",
+      badge: "./assets/icon-192.png",
+      tag: "marsa-alarm",
+      renotify: true
+    })
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: "window" }).then((list) => {
+      const open = list.find((client) => "focus" in client);
+      if (open) return open.focus();
+      return self.clients.openWindow("./#/life");
     })
   );
 });

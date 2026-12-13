@@ -772,6 +772,9 @@
   /* صورة واحدة + سؤال، ورد كامل (مش streaming).
      الصورة بتتبعت للمزوّد في الطلب ده بس — مش بتتخزن عند أي حد، ومش بتتحفظ غير على الجهاز. */
   async function askAboutImage(options) {
+    /* مقفول: صورة المستخدمة مابتخرجش من الجهاز. */
+    return { ok: false, reason: "disabled", text: "" };
+    // eslint-disable-next-line no-unreachable
     const config = state.config;
     if (!configured()) return { ok: false, reason: "no-key", text: "" };
     const image = options && options.image;

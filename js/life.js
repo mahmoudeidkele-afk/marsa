@@ -70,12 +70,16 @@
 
   const BLOCKS = [
     { id: "outfits", label: "إطلالاتي", icon: "shirt" },
+    { id: "dresses", label: "موديلات فساتين", icon: "sparkles" },
     { id: "makeup", label: "مكياجي وشعري", icon: "palette" },
     { id: "marriage", label: "تجهيز الجواز", icon: "jewel" },
     { id: "money", label: "مصاريفي", icon: "wallet" },
     { id: "memories", label: "ذكرياتي", icon: "camera" },
     { id: "niyyah", label: "نواياي", icon: "target" },
-    { id: "reading", label: "قراءاتي", icon: "book" }
+    { id: "reading", label: "قراءاتي", icon: "book" },
+    { id: "videos", label: "فيديوهاتي", icon: "film" },
+    { id: "alarm", label: "منبهي", icon: "bell" },
+    { id: "bg", label: "خلفية التطبيق", icon: "image" }
   ];
 
   const MONEY_CATS = [
@@ -351,6 +355,21 @@
         { name: "photo", label: "صورة اللوك (اختياري)", type: "photo" }
       ]
     },
+    dresses: {
+      title: "موديلات فساتين",
+      sub: "كل موديل عجبك: صورة، والمناسبة، وتفاصيله.",
+      addLabel: "أضيفي موديل",
+      emptyTitle: "لسه مفيش موديل محفوظ",
+      emptyText: "صوّري أو احفظي صورة فستان عجبك، واكتبي المناسبة والتفاصيل.",
+      icon: "sparkles",
+      advice: false,
+      fields: [
+        { name: "title", label: "اسم الموديل أو وصفه", type: "text", required: true, placeholder: "مثلاً: فستان سواريه مطرز" },
+        { name: "occasion", label: "المناسبة", type: "text", placeholder: "فرح، خطوبة، خروج…" },
+        { name: "note", label: "تفاصيلك", type: "textarea", placeholder: "اللون، القماش، السعر، وفين شفتيه" },
+        { name: "photo", label: "صورة الموديل (اختياري)", type: "photo" }
+      ]
+    },
     memories: {
       title: "ذكرياتي",
       sub: "لحظات بتواريخها وصورها، تفضل محفوظة عندك.",
@@ -386,7 +405,6 @@
           ${item.note ? `<p class="lf-item-note">${esc(item.note)}</p>` : ""}
           ${item.advice && item.advice.text ? `<div class="lf-advice"><span class="lf-advice-label">${UI.icon("sparkles")} رأي المساعد • ${esc(UI.relativeDay(item.advice.at))}</span><p>${esc(item.advice.text)}</p></div>` : ""}
           <div class="lf-item-actions">
-            ${cfg.advice ? `<button class="btn btn-ghost btn-sm" type="button" data-lf-advice="${kind}:${attr(item.id)}">${UI.icon("sparkles")} رأي المساعد</button>` : ""}
             <button class="btn btn-ghost btn-sm" type="button" data-lf-edit="${kind}:${attr(item.id)}">${UI.icon("edit")} تعديل</button>
             ${item.photoId ? `<button class="btn btn-ghost btn-sm" type="button" data-lf-unphoto="${kind}:${attr(item.id)}">${UI.icon("image")} شيل الصورة</button>` : ""}
             <button class="icon-btn icon-btn-sm danger" type="button" data-lf-del="${kind}:${attr(item.id)}" aria-label="حذف">${UI.icon("trash")}</button>
@@ -891,7 +909,10 @@
   }
 
   function renderSection(id) {
-    if (id === "outfits" || id === "makeup" || id === "memories") return collectionHTML(id);
+    if (id === "outfits" || id === "makeup" || id === "memories" || id === "dresses") return collectionHTML(id);
+    if (id === "videos") return videosHTML();
+    if (id === "bg") return bgHTML();
+    if (id === "alarm") return alarmHTML();
     if (id === "money") return moneyHTML();
     if (id === "marriage") return marriageHTML();
     if (id === "niyyah") return niyyahHTML();
@@ -1327,6 +1348,9 @@
   }
 
   async function requestImageAdvice(options) {
+    /* مقفول: مفيش أي مسار يبعت صورة من جهازها لأي مكان. */
+    return { ok: false, reason: "disabled", text: "الميزة دي مقفولة في النسخة المنشورة." };
+    // eslint-disable-next-line no-unreachable
     const opts = options || {};
     const kind = opts.kind === "makeup" ? "makeup" : "outfits";
     const item = (state[kind] || []).find((row) => row.id === opts.itemId);
@@ -1411,6 +1435,174 @@
     });
   }
 
+  /* ---------------- فيديوهاتي ---------------- */
+
+  const VIDEO_SECTION = "life-videos";
+
+  function videosHTML() {
+    const items = (state.videos || []).slice().sort(byNewest);
+    const body = items.length
+      ? `<div class="lf-grid">${items
+          .map(
+            (item) => `
+          <article class="lf-item">
+            <div class="lf-video-thumb" data-lf-video-open="${attr(item.id)}">
+              <span class="lf-video-play">${UI.icon("play")}</span>
+            </div>
+            <div class="lf-item-body">
+              <h3>${esc(item.title || "فيديو")}</h3>
+              ${item.note ? `<p class="lf-item-note">${esc(item.note)}</p>` : ""}
+              <div class="lf-item-actions">
+                <button class="btn btn-soft btn-sm" type="button" data-lf-video-open="${attr(item.id)}">${UI.icon("play")} شغّليه</button>
+                <button class="icon-btn icon-btn-sm danger" type="button" data-lf-video-del="${attr(item.id)}" aria-label="حذف">${UI.icon("trash")}</button>
+              </div>
+            </div>
+          </article>`
+          )
+          .join("")}</div>`
+      : UI.emptyState({
+          icon: "film",
+          title: "لسه مفيش فيديو",
+          text: "ضيفي فيديو من جهازك، وهيتحفظ على تليفونك بس ويتشاف جوه التطبيق."
+        });
+
+    return sectionShell("videos", {
+      sub: "فيديوهاتك محفوظة على جهازك بس — مش بتترفع لأي مكان.",
+      tools: `<label class="btn btn-soft btn-sm lf-upload-btn">
+        ${UI.icon("plus")} ضيفي فيديو
+        <input type="file" accept="video/*" data-lf-video-input hidden>
+      </label>`,
+      body: `${body}<p class="lf-foot">${items.length ? `${ar(items.length)} فيديو محفوظ` : ""} • الفيديوهات بتتحفظ على الجهاز بس.</p>`
+    });
+  }
+
+  async function addVideoFile(file) {
+    if (!DB || !file) return null;
+    const maxMb = 220;
+    if (file.size > maxMb * 1024 * 1024) {
+      UI.toast(`الفيديو أكبر من ${maxMb} ميجا. جرّبي فيديو أصغر.`, "warning");
+      return null;
+    }
+    const record = await DB.add(
+      { section: VIDEO_SECTION, title: file.name || "فيديو", hasFile: true, mime: file.type || "video/mp4", size: file.size || 0 },
+      file
+    );
+    if (!state.videos) state.videos = [];
+    state.videos.push({
+      id: uid("vd"),
+      title: String(file.name || "فيديو").replace(/\.[a-z0-9]+$/i, "").slice(0, 80),
+      note: "",
+      videoId: record.id,
+      createdAt: new Date().toISOString()
+    });
+    save();
+    repaint();
+    return record.id;
+  }
+
+  async function openVideo(itemId) {
+    const item = (state.videos || []).find((row) => row.id === itemId);
+    if (!item || !DB) return;
+    let url = null;
+    try {
+      const blob = await DB.blobOf(item.videoId);
+      if (blob) url = URL.createObjectURL(blob);
+    } catch (error) {
+      url = null;
+    }
+    UI.openModal({
+      eyebrow: "فيديوهاتي",
+      title: item.title || "فيديو",
+      body: url
+        ? `<video class="lf-video" src="${attr(url)}" controls playsinline preload="metadata"></video>
+           <p class="lf-foot">الفيديو ده على جهازك بس.</p>`
+        : `<p class="soft-note">مش لاقي الفيديو على الجهاز. ممكن يكون اتمسح من مساحة المتصفح.</p>`,
+      onClose() {
+        if (url) URL.revokeObjectURL(url);
+      }
+    });
+  }
+
+  /* ---------------- خلفية التطبيق ---------------- */
+
+  function bgHTML() {
+    const api = window.MarsaBackground;
+    const has = api && api.has();
+    const state2 = api ? api.read() : {};
+    return sectionShell("bg", {
+      sub: "اختاري صورة من جهازك تبقى خلفية التطبيق. بتتحفظ على جهازك بس.",
+      tools: `<span class="lf-tools">
+        <label class="btn btn-soft btn-sm lf-upload-btn">
+          ${UI.icon("image")} ${has ? "غيّري الصورة" : "اختاري صورة"}
+          <input type="file" accept="image/*" data-lf-bg-input hidden>
+        </label>
+        ${has ? `<button class="btn btn-ghost btn-sm" type="button" data-lf-bg-clear>${UI.icon("trash")} شيلها</button>` : ""}
+      </span>`,
+      body: `
+        <div class="lf-bg-preview ${has ? "has-image" : ""}">
+          ${has ? "" : `<span class="lf-bg-empty">${UI.icon("image")} لسه مفيش صورة مختارة</span>`}
+        </div>
+        ${
+          has
+            ? `<label class="field lf-bg-opacity">
+                <span>قوة ظهور الصورة: <strong data-lf-bg-value>${ar(Math.round((Number(state2.opacity) || 0.28) * 100))}%</strong></span>
+                <input class="input lf-range" type="range" min="8" max="75" step="1" value="${attr(Math.round((Number(state2.opacity) || 0.28) * 100))}" data-lf-bg-opacity>
+              </label>`
+            : ""
+        }
+        <p class="lf-foot">الصورة بتتحفظ في مساحة التطبيق على جهازك، ومش بتترفع لأي مكان، ومش بتظهر في أي بناء أو نسخة احتياطية على النت.</p>
+      `
+    });
+  }
+
+  /* ---------------- منبهي ---------------- */
+
+  function alarmHTML() {
+    const api = window.MarsaAlarm;
+    const list = api ? api.load() : [];
+    const permission = api ? api.permission() : "unsupported";
+    const permissionCopy =
+      permission === "granted"
+        ? "الإشعارات مسموحة."
+        : permission === "denied"
+        ? "الإشعارات مرفوضة من إعدادات المتصفح — المنبه هيرن جوه التطبيق بس."
+        : permission === "unsupported"
+        ? "المتصفح ده مش بيدعم الإشعارات."
+        : "محتاجة إذن الإشعارات عشان المنبه ينبّهك وانتِ بره التطبيق.";
+
+    const rows = list.length
+      ? `<ul class="lf-alarm-list">${list
+          .map(
+            (alarm) => `
+          <li class="lf-alarm-row ${alarm.enabled ? "" : "is-off"}">
+            <span class="lf-alarm-time">${esc(alarm.time || "--:--")}</span>
+            <span class="lf-alarm-copy">
+              <strong>${esc(alarm.label || "منبه")}</strong>
+              <small>${alarm.days && alarm.days.length ? alarm.days.map((day) => esc((api.DAYS.find((row) => row.id === day) || {}).label || "")).join(" • ") : "كل يوم"}</small>
+            </span>
+            <span class="lf-alarm-actions">
+              <button class="btn btn-ghost btn-sm" type="button" data-lf-alarm-toggle="${attr(alarm.id)}">${alarm.enabled ? "إيقاف" : "تشغيل"}</button>
+              <button class="btn btn-ghost btn-sm" type="button" data-lf-alarm-test="${attr(alarm.id)}">${UI.icon("bell")} جرّبيه</button>
+              <button class="icon-btn icon-btn-sm danger" type="button" data-lf-alarm-del="${attr(alarm.id)}" aria-label="حذف">${UI.icon("trash")}</button>
+            </span>
+          </li>`
+          )
+          .join("")}</ul>`
+      : UI.emptyState({ icon: "bell", title: "لسه مفيش منبه", text: "ضيفي منبه بوقت ويوم، وهو هينبّهك." });
+
+    return sectionShell("alarm", {
+      sub: "منبه وتذكيرات بترن جوه التطبيق، وبتنبّهك بإشعار لو التطبيق في الخلفية.",
+      tools: `<button class="btn btn-soft btn-sm" type="button" data-lf-alarm-add>${UI.icon("plus")} منبه جديد</button>`,
+      body: `${rows}
+        <div class="lf-alarm-permission">
+          <p>${esc(permissionCopy)}</p>
+          ${permission === "default" ? `<button class="btn btn-soft btn-sm" type="button" data-lf-alarm-permission>${UI.icon("bell")} اسمحي بالإشعارات</button>` : ""}
+        </div>
+        <p class="lf-foot">بصراحة: المنبه بيرن والتطبيق مفتوح أو في الخلفية. لو التليفون مقفول أو التطبيق مقفول تمامًا، الويب مش مضمون — المنبه اللي بيصحّي من النوم محتاج نسخة APK.</p>
+      `
+    });
+  }
+
   /* ---------------- التخصيص ---------------- */
 
   function openCustomize() {
@@ -1479,6 +1671,62 @@
     });
   }
 
+  function openAlarmForm() {
+    const api = window.MarsaAlarm;
+    if (!api) return;
+    UI.openModal({
+      eyebrow: "منبهي",
+      title: "منبه جديد",
+      size: "narrow",
+      body: `
+        <form class="lf-form" data-lf-alarm-form>
+          <label class="field">
+            <span>الوقت</span>
+            <input class="input" name="time" type="time" value="07:00" required>
+          </label>
+          <label class="field">
+            <span>اسم المنبه</span>
+            <input class="input" name="label" type="text" maxlength="40" placeholder="مثلاً: الدوا، أو المحاضرة">
+          </label>
+          <fieldset class="lf-days">
+            <legend>أيام التكرار (سيبيها فاضية = كل يوم)</legend>
+            <div class="lf-days-row">
+              ${api.DAYS.map(
+                (day) => `<label class="lf-day"><input type="checkbox" name="day" value="${day.id}"><span>${esc(day.label)}</span></label>`
+              ).join("")}
+            </div>
+          </fieldset>
+          <div class="modal-actions">
+            <button class="btn btn-primary" type="submit">احفظي</button>
+            <button class="btn btn-ghost" type="button" data-close-modal>إلغاء</button>
+          </div>
+        </form>
+      `,
+      onMount(body, dialog) {
+        const form = body.querySelector("[data-lf-alarm-form]");
+        form.addEventListener("submit", async (event) => {
+          event.preventDefault();
+          const time = String(form.elements.time.value || "").trim();
+          if (!time) {
+            UI.toast("اختاري وقت المنبه.", "warning");
+            return;
+          }
+          const days = Array.prototype.slice
+            .call(form.querySelectorAll('input[name="day"]:checked'))
+            .map((box) => Number(box.value));
+          api.add({ time: time, label: String(form.elements.label.value || "").trim() || "منبه", days: days, enabled: true });
+          if (api.permission() === "default") {
+            const result = await api.requestPermission();
+            if (result === "granted") UI.toast("الإشعارات مسموحة.", "success");
+          }
+          dialog.close();
+          repaint();
+          UI.toast("المنبه اتضاف.", "success");
+        });
+      }
+    });
+  }
+
   /* ---------------- السلوك ---------------- */
 
   function findItem(kind, id) {
@@ -1536,10 +1784,81 @@
       return true;
     }
 
-    const advice = target.closest("[data-lf-advice]");
-    if (advice) {
-      const parts = String(advice.dataset.lfAdvice).split(":");
-      openAdvice(parts[0], parts[1]);
+    const videoOpen = target.closest("[data-lf-video-open]");
+    if (videoOpen) {
+      openVideo(videoOpen.dataset.lfVideoOpen);
+      return true;
+    }
+
+    const videoDel = target.closest("[data-lf-video-del]");
+    if (videoDel) {
+      const id = videoDel.dataset.lfVideoDel;
+      const item = (state.videos || []).find((row) => row.id === id);
+      UI.confirm({ message: "تحبي تشيلي الفيديو؟ مش هيرجع تاني.", confirmLabel: "شيله" }).then((ok) => {
+        if (!ok) return;
+        if (item && item.videoId && DB) {
+          DB.remove(item.videoId).catch(() => null);
+        }
+        state.videos = (state.videos || []).filter((row) => row.id !== id);
+        save();
+        repaint();
+        UI.toast("اتشال الفيديو.");
+      });
+      return true;
+    }
+
+    if (target.closest("[data-lf-bg-clear]")) {
+      const api = window.MarsaBackground;
+      if (api) api.clear().then(() => {
+        repaint();
+        UI.toast("اتشالت الخلفية.");
+      });
+      return true;
+    }
+
+    if (target.closest("[data-lf-alarm-add]")) {
+      openAlarmForm();
+      return true;
+    }
+
+    const alarmToggle = target.closest("[data-lf-alarm-toggle]");
+    if (alarmToggle) {
+      const api = window.MarsaAlarm;
+      const row = api && api.load().find((item) => item.id === alarmToggle.dataset.lfAlarmToggle);
+      if (row) {
+        api.update(row.id, { enabled: !row.enabled });
+        repaint();
+      }
+      return true;
+    }
+
+    const alarmTest = target.closest("[data-lf-alarm-test]");
+    if (alarmTest) {
+      const api = window.MarsaAlarm;
+      if (api) api.test(alarmTest.dataset.lfAlarmTest);
+      return true;
+    }
+
+    const alarmDel = target.closest("[data-lf-alarm-del]");
+    if (alarmDel) {
+      const api = window.MarsaAlarm;
+      if (api) {
+        api.remove(alarmDel.dataset.lfAlarmDel);
+        repaint();
+        UI.toast("اتشال المنبه.");
+      }
+      return true;
+    }
+
+    if (target.closest("[data-lf-alarm-permission]")) {
+      const api = window.MarsaAlarm;
+      if (api) {
+        api.requestPermission().then((result) => {
+          repaint();
+          if (result === "granted") UI.toast("الإشعارات مسموحة.", "success");
+          else UI.toast("مفيش إذن إشعارات. المنبه هيرن جوه التطبيق بس.", "warning");
+        });
+      }
       return true;
     }
 
@@ -1730,6 +2049,42 @@
         part.notes = String(note.value || "").slice(0, 1200);
         save();
         UI.toast("اتحفظت الملاحظة.", "success");
+        return;
+      }
+
+      const bgInput = event.target.closest("[data-lf-bg-input]");
+      if (bgInput && bgInput.files && bgInput.files[0]) {
+        const api = window.MarsaBackground;
+        if (api) {
+          api
+            .setFromFile(bgInput.files[0])
+            .then(() => {
+              repaint();
+              UI.toast("الخلفية اتغيّرت. محفوظة على جهازك.", "success");
+            })
+            .catch(() => UI.toast("تعذّر حفظ الصورة.", "warning"));
+        }
+        return;
+      }
+
+      const videoInput = event.target.closest("[data-lf-video-input]");
+      if (videoInput && videoInput.files && videoInput.files[0]) {
+        addVideoFile(videoInput.files[0])
+          .then((id) => {
+            if (id) UI.toast("الفيديو اتضاف على جهازك.", "success");
+          })
+          .catch(() => UI.toast("تعذّر حفظ الفيديو. جرّبي واحد أصغر.", "warning"));
+        return;
+      }
+
+      const bgOpacity = event.target.closest("[data-lf-bg-opacity]");
+      if (bgOpacity) {
+        const api = window.MarsaBackground;
+        if (api) {
+          const value = api.setOpacity(Number(bgOpacity.value) / 100);
+          const label = document.querySelector("[data-lf-bg-value]");
+          if (label) label.textContent = ar(Math.round(value * 100)) + "%";
+        }
         return;
       }
 
