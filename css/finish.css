@@ -467,3 +467,15 @@ body.has-install-card.install-compact .main {
   content-visibility: auto;
   contain-intrinsic-size: 120px;
 }
+
+/* ---------- الشريط العلوي: ما يبانش نص وراه وهو عايم ---------- */
+
+@media (max-width: 899px) {
+  .mobile-header {
+    background: rgba(247, 243, 235, 0.97);
+  }
+
+  html[data-theme="night"] .mobile-header {
+    background: rgba(18, 26, 30, 0.97);
+  }
+}
