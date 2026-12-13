@@ -531,6 +531,7 @@
   function render() {
     load();
     const now = new Date();
+    const owner = window.MarsaProfile && window.MarsaProfile.state ? String(window.MarsaProfile.state.owner || "").trim() : "";
     return `
       <div class="page page-width dy-page">
         <section class="dy-hero reveal">
@@ -538,7 +539,7 @@
           <span class="eyebrow eyebrow-teal">حاجاتك اليومية</span>
           <h1>يومي<span>.</span></h1>
           <p>${esc(arDate(now))} — مساحة صغيرة تجمع اللي بتحتاجيه كل يوم: مشترياتك، أدويتك، امتحاناتك، وسطرين عن يومك.</p>
-          <p class="dy-hero-line">حاجة صغيرة كل يوم، أحسن من خطة كبيرة مش بتتعمل.</p>
+          <p class="dy-hero-line">${owner ? `حاجة صغيرة كل يوم يا ${esc(owner)}، أحسن من خطة كبيرة مش بتتعمل.` : "حاجة صغيرة كل يوم، أحسن من خطة كبيرة مش بتتعمل."}</p>
           <p class="dy-today-line">${esc(todaySummary())}</p>
           <button class="dy-customize" type="button" data-dy-customize>${UI.icon("sliders")} تخصيص الصفحة</button>
         </section>

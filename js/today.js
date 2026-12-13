@@ -451,12 +451,13 @@
   function render() {
     const now = new Date();
     const next = window.MarsaPrayer ? window.MarsaPrayer.nextPrayer() : null;
+    const owner = window.MarsaProfile && window.MarsaProfile.state ? String(window.MarsaProfile.state.owner || "").trim() : "";
     return `
       <div class="page page-width today-page">
         <header class="today-head reveal">
           <div class="today-head-copy">
             <span class="eyebrow eyebrow-teal">نبض اليوم</span>
-            <h1>${greeting()}، هنا يومك.</h1>
+            <h1>${greeting()}${owner ? " يا " + UI.escapeHTML(owner) : ""}، هنا يومك.</h1>
             <p>مواقيت، تذكيرات، وتقويم واحد. كل شيء محسوب على جهازك، بهدوء.</p>
             <div class="today-head-actions">
               <button class="btn btn-primary btn-sm" type="button" data-add-reminder="${state.selected}">${UI.icon("plus")} تذكير جديد</button>
