@@ -912,11 +912,76 @@
     });
   }
 
+  function nextExamInfo() {
+    const list = Array.isArray(Store.state.exams) ? Store.state.exams.slice() : [];
+    if (!list.length) return null;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const upcoming = list
+      .map((exam) => {
+        const when = new Date(String(exam.date) + "T00:00:00");
+        return { exam, days: Math.round((when - today) / 86400000) };
+      })
+      .filter((row) => row.days >= 0)
+      .sort((a, b) => a.days - b.days);
+    return upcoming[0] || null;
+  }
+
+  function reviewStats() {
+    if (window.MarsaReview && window.MarsaReview.stats) {
+      try { return window.MarsaReview.stats(); } catch (error) { return null; }
+    }
+    return null;
+  }
+
+  function dayQuestionHTML() {
+    const card = window.MarsaReview && window.MarsaReview.todayCard ? window.MarsaReview.todayCard() : null;
+    if (!card) return "";
+    return `
+      <section class="study-day-card" data-study-day>
+        <div class="study-day-head">
+          <span class="eyebrow eyebrow-teal">سؤال اليوم</span>
+          <span class="study-day-tag">${UI.escapeHTML(card.tag || "")}</span>
+        </div>
+        <p class="study-day-q">${UI.escapeHTML(card.q)}</p>
+        <div class="study-day-answer" data-study-day-answer hidden>
+          <span>الإجابة</span>
+          <p>${UI.escapeHTML(card.a)}</p>
+        </div>
+        <div class="study-day-actions">
+          <button class="btn btn-soft btn-sm" type="button" data-study-day-reveal>اعرضي الإجابة</button>
+          <button class="btn btn-ghost btn-sm" type="button" data-study-review>راجعي كروت تانية</button>
+        </div>
+      </section>
+    `;
+  }
+
+  function examTileHTML() {
+    const exam = nextExamInfo();
+    const label = exam
+      ? exam.days === 0 ? "النهارده" : exam.days === 1 ? "بكرة" : `باقي ${UI.toArabicDigits(exam.days)} يوم`
+      : "";
+    return `
+      <button class="quick-tile quick-tile-exam" type="button" data-nursing-jump="exams">
+        <span class="quick-icon quick-icon-coral">${UI.icon("calendar")}</span>
+        <span class="quick-copy"><small>أقرب امتحان</small><strong>${exam ? UI.escapeHTML(exam.exam.title) : "سجّلي ميعاد الامتحان"}</strong><span>${exam ? `${UI.escapeHTML(label)} • ${UI.escapeHTML(exam.exam.date)}` : "عدّاد بيحسب لك الباقي"}</span></span>
+        ${UI.icon("chevron-left", "quick-arrow")}
+      </button>`;
+  }
+
   function quickTasksHTML() {
     const tasks = taskCounts();
     const next = UI.nextSession(Store.state.sessions);
+    const review = reviewStats();
     return `
+      ${dayQuestionHTML()}
       <div class="nursing-quick-grid">
+        ${examTileHTML()}
+        <button class="quick-tile quick-tile-review" type="button" data-study-review>
+          <span class="quick-icon quick-icon-teal">${UI.icon("brain")}</span>
+          <span class="quick-copy"><small>كروت المراجعة</small><strong>${review ? `${UI.toArabicDigits(review.due)} كارت مستحق النهاردة` : "بطاقات قصيرة"}</strong><span>${review ? `${UI.toArabicDigits(review.mastered)} من ${UI.toArabicDigits(review.total)} ثابتة${review.streak ? ` • ${UI.toArabicDigits(review.streak)} يوم متتابع` : ""}` : "٥ دقايق تكفي"}</span></span>
+          <span class="quick-ring ring" style="--value:${review && review.total ? Math.round((review.mastered / review.total) * 100) : 0}; --size:38px; --ring-width:3px"><span>${review && review.total ? Math.round((review.mastered / review.total) * 100) : 0}</span></span>
+        </button>
         <button class="quick-tile" type="button" data-nursing-jump="tasks">
           <span class="quick-icon quick-icon-teal">${UI.icon("list-check")}</span>
           <span class="quick-copy"><small>مهام اليوم</small><strong>${tasks.total ? `${tasks.done} من ${tasks.total} مكتملة` : "ابدئي بأول مهمة"}</strong></span>
@@ -1084,6 +1149,26 @@
       const tabButton = event.target.closest("[data-nursing-view]");
       if (tabButton) {
         switchTab(tabButton.dataset.nursingView);
+        return;
+      }
+
+      const reveal = event.target.closest("[data-study-day-reveal]");
+      if (reveal) {
+        const box = reveal.closest("[data-study-day]");
+        const answer = box ? box.querySelector("[data-study-day-answer]") : null;
+        if (answer) {
+          const showing = !answer.hidden;
+          answer.hidden = showing;
+          reveal.textContent = showing ? "اعرضي الإجابة" : "اخفيها";
+        }
+        return;
+      }
+
+      if (event.target.closest("[data-study-review]")) {
+        switchTab("review");
+        const start = root.querySelector("#nursing-panel [data-review-start]");
+        if (start && !start.disabled) start.click();
+        else UI.toast("مفيش كروت مستحقة دلوقتي — كل حاجة مراجعتها.", "info");
         return;
       }
 
@@ -1641,10 +1726,19 @@
     });
   }
 
+  function todayCard() {
+    if (!CARDS.length) return null;
+    const now = new Date();
+    const start = new Date(now.getFullYear(), 0, 0);
+    const dayOfYear = Math.floor((now - start) / 86400000);
+    return CARDS[dayOfYear % CARDS.length];
+  }
+
   window.MarsaReview = {
     render: reviewHTML,
     bind: bindReview,
     stats: deckStats,
+    todayCard,
     resetSession: () => { session = null; }
   };
 })();
@@ -1863,10 +1957,17 @@
   }
   function repaintExams(rootEl) {
     const panel = rootEl.querySelector(".exams-panel");
-    if (!panel) return;
-    const wrap = document.createElement("div");
-    wrap.innerHTML = examsHTML();
-    panel.replaceWith(wrap.firstElementChild);
+    if (panel) {
+      const wrap = document.createElement("div");
+      wrap.innerHTML = examsHTML();
+      panel.replaceWith(wrap.firstElementChild);
+    }
+    const tile = rootEl.querySelector(".quick-tile-exam");
+    if (tile) {
+      const wrap = document.createElement("div");
+      wrap.innerHTML = examTileHTML();
+      tile.replaceWith(wrap.firstElementChild);
+    }
   }
   function bindExams(rootEl) {
     rootEl.addEventListener("submit", (event) => {

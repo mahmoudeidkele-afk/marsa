@@ -7704,3 +7704,72 @@ body.memorial-mode .sidebar-inner {
     font-size: 0.8rem;
   }
 }
+
+/* ---------- ركن التمريض: سؤال اليوم وكروت المراجعة ---------- */
+
+.study-day-card {
+  margin: 14px 0 0;
+  padding: 14px 16px;
+  border-radius: 20px;
+  border: 1px solid rgba(23, 61, 65, 0.12);
+  background: linear-gradient(160deg, rgba(255, 253, 247, 0.98), rgba(237, 245, 242, 0.95));
+  box-shadow: 0 14px 30px -24px rgba(23, 61, 65, 0.55);
+  display: grid;
+  gap: 10px;
+}
+
+.study-day-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.study-day-tag {
+  font-size: 0.7rem;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--teal-soft);
+  color: var(--teal-deep);
+}
+
+.study-day-q {
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.6;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.study-day-answer {
+  border-top: 1px dashed rgba(23, 61, 65, 0.18);
+  padding-top: 10px;
+}
+
+.study-day-answer span {
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+}
+
+.study-day-answer p {
+  margin: 4px 0 0;
+  font-size: 0.88rem;
+  line-height: 1.75;
+  color: var(--ink);
+}
+
+.study-day-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 480px) {
+  .study-day-card {
+    padding: 12px 13px;
+    border-radius: 18px;
+  }
+  .study-day-q {
+    font-size: 0.92rem;
+  }
+}
