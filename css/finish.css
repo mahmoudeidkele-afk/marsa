@@ -544,3 +544,110 @@ body.has-install-card.install-compact .main {
 .backup-stats b {
   font-weight: 700;
 }
+
+/* ---------- متابعة الدورة ---------- */
+
+.cycle-card {
+  margin: 16px 0 0;
+  padding: 16px;
+  border-radius: 22px;
+  border: 1px solid rgba(23, 61, 65, 0.12);
+  background: linear-gradient(160deg, rgba(255, 253, 247, 0.98), rgba(250, 240, 233, 0.95));
+  box-shadow: 0 16px 34px -26px rgba(23, 61, 65, 0.55);
+  display: grid;
+  gap: 12px;
+}
+
+.cycle-head {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.cycle-head h2 {
+  margin: 4px 0 4px;
+  font-size: 1.15rem;
+  color: var(--ink);
+}
+
+.cycle-head p {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.7;
+  color: var(--ink-soft);
+  max-width: 46ch;
+}
+
+.cycle-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.cycle-facts span {
+  display: grid;
+  gap: 3px;
+  padding: 9px 10px;
+  border-radius: 14px;
+  background: #fffdf8;
+  border: 1px solid var(--line);
+}
+
+.cycle-facts small {
+  font-size: 0.68rem;
+  color: var(--ink-soft);
+}
+
+.cycle-facts strong {
+  font-size: 0.86rem;
+  color: var(--ink);
+}
+
+.cycle-note {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--teal-deep);
+}
+
+.cycle-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cycle-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.cycle-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 12px;
+  background: rgba(255, 253, 247, 0.9);
+  border: 1px solid var(--line);
+  font-size: 0.82rem;
+  color: var(--ink);
+}
+
+@media (max-width: 420px) {
+  .cycle-facts {
+    grid-template-columns: 1fr 1fr;
+  }
+  .cycle-head {
+    flex-direction: column;
+  }
+}
+
+.cycle-since {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}

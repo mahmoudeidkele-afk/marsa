@@ -128,6 +128,8 @@
           <p>حاجات بسيطة تنفع كل بنت: متابعة الدورة، عناية هادية بالبشرة والشعر، حركة خفيفة، أمان وقت الخروج، ومذاكرة بتركيز. كلها معلومات عامة من مصادر معروفة، ومفيش هنا أي حاجة شخصية.</p>
         </section>
 
+        ${window.MarsaCycle ? window.MarsaCycle.cardHTML() : ""}
+
         <nav class="gn-jump reveal" aria-label="أقسام ركن البنات">
           ${SECTIONS.map((section) => `<a href="#gn-${UI.escapeAttr(section.id)}" class="gn-jump-link">${UI.icon(section.icon)} ${UI.escapeHTML(section.title)}</a>`).join("")}
         </nav>
