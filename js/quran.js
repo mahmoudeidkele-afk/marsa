@@ -169,7 +169,7 @@
         </div>
         <div class="quran-hero-khatma">
           <span class="quran-khatma-label">ختمتي</span>
-          <div class="ring ring-warm quran-khatma-ring js-quran-khatma-ring" style="--value:${percent}; --size:134px; --ring-width:10px">
+          <div class="ring ring-warm quran-khatma-ring js-quran-khatma-ring" style="--value:${percent}">
             <span><strong class="js-quran-percent">${UI.toArabicDigits(percent)}</strong><small>%</small></span>
           </div>
           <p><strong class="js-quran-readcount">${UI.toArabicDigits(readCount)}</strong> من ١١٤ سورة</p>

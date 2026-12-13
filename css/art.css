@@ -15,12 +15,16 @@
 }
 
 .app-shell,
-.bottom-nav,
-.audio-dock,
 dialog.modal,
 .toast-region {
   position: relative;
   z-index: 1;
+}
+
+/* شريط التابات ومشغل التلاوة عائمين على الموبايل:
+   الـposition بتاعهم في layout.css ومش بيتغيّر هنا */
+.audio-dock {
+  z-index: 80;
 }
 
 .bottom-nav { z-index: 40; }

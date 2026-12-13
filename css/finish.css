@@ -1,0 +1,277 @@
+/* ============================================================
+   Marsa — لمسة التلميع الأخيرة (تُحمّل آخر حاجة)
+   انتقالات، إيقاع المسافات، الخط العربي، حالات التحميل،
+   كارت التثبيت، وشارة الاتصال. كلها إضافية ومش بتلمس القديم.
+   ============================================================ */
+
+/* ---------- انتقال الصفحات ---------- */
+
+@keyframes marsaPageIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+#view-root > .page {
+  animation: marsaPageIn 0.34s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #view-root > .page,
+  #view-root.route-in > .page > * {
+    animation: none !important;
+  }
+
+  * {
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- إيقاع المسافات والخط ---------- */
+
+:root {
+  --marsa-gap: clamp(14px, 3.4vw, 20px);
+}
+
+.page-width > section + section,
+.page-width > .card + .card,
+.page-width > section + .card,
+.page-width > .card + section {
+  margin-top: var(--marsa-gap);
+}
+
+p,
+.lf-item-note,
+.lf-entry p,
+.soft-note {
+  text-wrap: pretty;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+.eyebrow {
+  letter-spacing: 0.02em;
+}
+
+/* ---------- لمسات تفاعل ---------- */
+
+.btn,
+.icon-btn,
+.chat-suggest,
+.lf-jump-chip,
+.side-nav-link,
+.dy-tile,
+.lf-item-actions .btn {
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 0.16s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.btn:active,
+.icon-btn:active,
+.chat-suggest:active,
+.lf-jump-chip:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lf-item:hover,
+  .dy-tile:hover,
+  .lf-sec:hover {
+    box-shadow: 0 10px 26px rgba(38, 60, 58, 0.08);
+  }
+}
+
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid rgba(47, 107, 102, 0.55);
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+
+/* أهداف لمس مريحة على الموبايل */
+@media (max-width: 640px) {
+  .btn-sm,
+  .icon-btn-sm {
+    min-height: 38px;
+  }
+
+  .side-nav-link,
+  .lf-jump-chip,
+  .chat-suggest {
+    min-height: 40px;
+  }
+}
+
+/* ---------- حالة التحميل ---------- */
+
+@keyframes marsaSkeleton {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton-block,
+.route-skeleton-hero,
+.route-skeleton-row span {
+  background-image: linear-gradient(
+    100deg,
+    rgba(47, 107, 102, 0.07) 20%,
+    rgba(47, 107, 102, 0.14) 42%,
+    rgba(47, 107, 102, 0.07) 64%
+  );
+  background-size: 220% 100%;
+  animation: marsaSkeleton 1.35s linear infinite;
+  border-radius: 12px;
+}
+
+/* ---------- كارت التثبيت ---------- */
+
+.marsa-install {
+  position: fixed;
+  inset-inline: 12px;
+  bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  z-index: 60;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px 12px;
+  align-items: start;
+  padding: 12px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: rgba(253, 251, 246, 0.97);
+  box-shadow: 0 18px 40px rgba(33, 52, 50, 0.16);
+  backdrop-filter: blur(8px);
+  animation: marsaPageIn 0.3s ease both;
+  max-width: 520px;
+  margin-inline: auto;
+}
+
+.marsa-install-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: rgba(127, 202, 194, 0.2);
+  color: var(--teal-deep);
+}
+
+.marsa-install-icon .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.marsa-install-copy strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  color: var(--teal-deep);
+}
+
+.marsa-install-copy p {
+  margin: 3px 0 0;
+  color: var(--ink-soft);
+  font-size: 0.74rem;
+  line-height: 1.75;
+}
+
+.marsa-install-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+/* ---------- شارة الاتصال ---------- */
+
+.marsa-net-pill {
+  position: fixed;
+  inset-inline: 0;
+  top: calc(66px + env(safe-area-inset-top, 0px));
+  z-index: 70;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  margin-inline: auto;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(47, 107, 102, 0.94);
+  color: #fdfbf6;
+  font-size: 0.72rem;
+  box-shadow: 0 10px 24px rgba(33, 52, 50, 0.22);
+  opacity: 0;
+  transform: translateY(-8px);
+  pointer-events: none;
+  transition:
+    opacity 0.24s ease,
+    transform 0.24s ease;
+}
+
+.marsa-net-pill.is-on {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- ليل ---------- */
+
+html[data-theme="night"] .marsa-install {
+  background: rgba(29, 36, 34, 0.97);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.4);
+}
+
+html[data-theme="night"] .marsa-net-pill {
+  background: rgba(127, 202, 194, 0.92);
+  color: #10201f;
+}
+
+/* ---------- شريط تمرير رفيع ---------- */
+
+@media (hover: hover) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(47, 107, 102, 0.32) transparent;
+  }
+}
+
+/* الكارت يطلع فوق مشغل التلاوة لو ظاهر، وفوق شريط التابات دايمًا */
+/* كارت التثبيت مبيزحمش مشغل التلاوة: بيختفي وهو شغال، وبيرجع لما يقفل */
+body:has(#audio-dock:not([hidden])) .marsa-install {
+  display: none;
+}
+
+/* ختمة القرآن على الشاشات الضيقة: الحلقة في عمودها من غير ما تزحم النص */
+@media (max-width: 560px) {
+  .quran-hero-khatma {
+    grid-template-columns: 96px minmax(0, 1fr);
+    column-gap: 10px;
+  }
+
+  .quran-khatma-ring {
+    --size: 88px !important;
+    --ring-width: 7px !important;
+    justify-self: center;
+  }
+
+  .quran-khatma-ring strong {
+    font-size: 20px;
+  }
+
+  .quran-hero-khatma > p,
+  .quran-khatma-note {
+    text-align: start;
+  }
+}
