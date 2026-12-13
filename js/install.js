@@ -46,6 +46,7 @@
   function removeCard() {
     if (card && card.parentNode) card.parentNode.removeChild(card);
     card = null;
+    document.body.classList.remove("has-install-card");
   }
 
   function buildCard(mode) {
@@ -76,6 +77,7 @@
       </div>
     `;
     document.body.appendChild(card);
+    document.body.classList.add("has-install-card");
 
     const later = card.querySelector("[data-marsa-install-later]");
     if (later) {

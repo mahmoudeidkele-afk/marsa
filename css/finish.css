@@ -275,3 +275,16 @@ body:has(#audio-dock:not([hidden])) .marsa-install {
     text-align: start;
   }
 }
+
+
+/* ---------- كارت التثبيت ما يغطّيش المحتوى ---------- */
+
+body.has-install-card .main {
+  padding-bottom: calc(230px + env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 900px) {
+  body.has-install-card .main {
+    padding-bottom: 40px;
+  }
+}
