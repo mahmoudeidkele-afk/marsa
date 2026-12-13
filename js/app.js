@@ -35,7 +35,7 @@
       "js/safe-trip.js?v=1.1.9"
     ],
     daily: ["js/daily.js?v=3.0.0"],
-    life: ["js/life.js?v=3.1.0"],
+    life: ["js/marriage-data.js?v=3.6.2", "js/life.js?v=3.1.0"],
     nursing: ["js/nursing.js?v=1.1.9"],
     quran: ["js/quran.js?v=1.1.9"],
     sea: ["js/sea.js?v=1.1.9"],

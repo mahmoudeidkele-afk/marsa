@@ -454,3 +454,16 @@ body.has-install-card .main {
 body.has-install-card.install-compact .main {
   padding-bottom: calc(136px + env(safe-area-inset-bottom, 0px));
 }
+
+/* ---------- أداء: ما ترسمهوش غير لما يبان ---------- */
+
+.quran-hero-stats,
+.nursing-hero-stats,
+.fashion-look-grid,
+.sea-gallery,
+.memorial-stats,
+.lf-item,
+.quick-tile {
+  content-visibility: auto;
+  contain-intrinsic-size: 120px;
+}
