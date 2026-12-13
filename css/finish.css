@@ -403,3 +403,54 @@ body.has-install-card .main {
   flex: 0 0 auto;
   margin-top: 3px;
 }
+
+/* ---------- كارت التثبيت بعد ما يصغر ---------- */
+
+.marsa-install.is-compact {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px 4px 4px;
+  border-radius: 999px;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  margin-inline: auto;
+  inset-inline: 0;
+}
+
+.marsa-install-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: 0;
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 0.8rem;
+  color: var(--teal-deep);
+  cursor: pointer;
+}
+
+.marsa-install-line .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.marsa-install-x {
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font-size: 1.05rem;
+  line-height: 1;
+  padding: 4px 8px;
+  cursor: pointer;
+  border-radius: 999px;
+}
+
+.marsa-install-x:hover {
+  background: var(--teal-mist);
+}
+
+body.has-install-card.install-compact .main {
+  padding-bottom: calc(136px + env(safe-area-inset-bottom, 0px));
+}

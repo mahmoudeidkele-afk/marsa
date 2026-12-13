@@ -74,7 +74,7 @@
         <span class="memorial-hero-glow"></span>
         <div class="memorial-hero-copy">
           <span class="eyebrow eyebrow-warm">ركن الذكرى • مساحة من القلب</span>
-          <h1>لمَن تُحبين<br><span class="display">يبقى الحب، ويبقى الدعاء.</span></h1>
+          <h1>${belovedName() ? `${UI.escapeHTML(belovedName())}<br>` : ""}<span class="display">يبقى الحب، ويبقى الدعاء.</span></h1>
           <p class="memorial-lede serif">بعض الناس يرحلون، ويتركون في البيت ضوءًا لا ينطفئ.</p>
           <p class="memorial-intro">هنا نحفظ لها الدعاء، ونرسل لها السلام، ونترك لقلوبنا مساحة تحكي بحرية. لا شيء هنا يحتاج أن يكون مثاليًا، فقط صادقًا.</p>
           <div class="memorial-hero-actions">
@@ -248,6 +248,11 @@
         </div>
       </section>
     `;
+  }
+
+  function belovedName() {
+    if (!window.MarsaProfile || !window.MarsaProfile.state) return "";
+    return String(window.MarsaProfile.state.beloved || "").trim();
   }
 
   function render() {

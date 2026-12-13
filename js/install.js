@@ -11,6 +11,7 @@
   const UI = window.MarsaUI || null;
   let deferred = null;
   let card = null;
+  let collapseTimer = 0;
   let pill = null;
   let pillTimer = null;
 
@@ -44,12 +45,49 @@
   }
 
   function removeCard() {
+    window.clearTimeout(collapseTimer);
     if (card && card.parentNode) card.parentNode.removeChild(card);
     card = null;
     document.body.classList.remove("has-install-card");
+    document.body.classList.remove("install-compact");
   }
 
-  function buildCard(mode) {
+  /* بعد ما تظهر كاملة مرة، بتصغر لسطر واحد هادي — وما بتغطّيش محتوى مفيش طريقة تسحبي له */
+  function collapseCard() {
+    if (!card) return;
+    card.classList.add("is-compact");
+    card.innerHTML = `
+      <button class="marsa-install-line" type="button" data-marsa-install-expand>
+        <svg class="icon" aria-hidden="true"><use href="#icon-download"></use></svg>
+        <span>ثبّتي مَرْسَى على الشاشة</span>
+      </button>
+      <button class="marsa-install-x" type="button" data-marsa-install-later aria-label="بعدين">×</button>
+    `;
+    document.body.classList.add("install-compact");
+    write({ collapsed: true });
+    const expand = card.querySelector("[data-marsa-install-expand]");
+    if (expand) expand.addEventListener("click", expandCard);
+    const later = card.querySelector("[data-marsa-install-later]");
+    if (later) {
+      later.addEventListener("click", () => {
+        write({ dismissed: true, dismissedAt: new Date().toISOString() });
+        removeCard();
+      });
+    }
+  }
+
+  function expandCard() {
+    const mode = deferred ? "prompt" : "ios";
+    removeCard();
+    buildCard(mode, true);
+  }
+
+  function scheduleCollapse() {
+    window.clearTimeout(collapseTimer);
+    collapseTimer = window.setTimeout(collapseCard, 9000);
+  }
+
+  function buildCard(mode, forceFull) {
     if (card) return card;
     card = document.createElement("div");
     card.className = "marsa-install";
@@ -108,6 +146,8 @@
         removeCard();
       });
     }
+    if (read().collapsed && !forceFull) collapseCard();
+    else scheduleCollapse();
     return card;
   }
 
