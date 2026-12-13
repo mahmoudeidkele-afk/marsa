@@ -527,3 +527,20 @@ body.has-install-card.install-compact .main {
     padding: 8px 2px;
   }
 }
+
+/* ---------- النسخ الاحتياطي ---------- */
+
+.backup-split {
+  margin: 10px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+
+.backup-restore {
+  margin-top: 12px;
+}
+
+.backup-stats b {
+  font-weight: 700;
+}

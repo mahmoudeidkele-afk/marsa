@@ -73,16 +73,24 @@
     return `marsa-backup-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.json`;
   }
 
-  async function exportBackup() {
-    const payload = collect();
-    if (window.MarsaContentDB) {
-      try {
-        payload.media = await window.MarsaContentDB.exportAll();
-      } catch (error) {
-        console.warn("Marsa Backup: media export failed", error);
-      }
+  const LAST_KEY = "marsa_last_backup_v1";
+
+  function lastBackup() {
+    try {
+      const raw = localStorage.getItem(LAST_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (error) {
+      return null;
     }
-    const name = filename();
+  }
+
+  function markBackup(kind, bytes) {
+    try {
+      localStorage.setItem(LAST_KEY, JSON.stringify({ at: new Date().toISOString(), kind, bytes }));
+    } catch (error) { /* private mode */ }
+  }
+
+  function download(payload, name) {
     const json = JSON.stringify(payload);
     const blob = new Blob([json], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -93,7 +101,48 @@
     link.click();
     document.body.removeChild(link);
     setTimeout(() => URL.revokeObjectURL(url), 1500);
-    if (UI) UI.toast("تم تجهيز نسخة من بياناتك.", "success");
+    return json.length;
+  }
+
+  /* نسخة البيانات بس — صغيرة وسريعة، من غير صور ولا فيديوهات */
+  function exportData() {
+    const payload = collect();
+    const bytes = download(payload, filename().replace(".json", "-data.json"));
+    markBackup("data", bytes);
+    if (UI) UI.toast("نسخة البيانات جاهزة على جهازك.", "success");
+    return { bytes };
+  }
+
+  /* الصور والفيديوهات لوحدها — بتحتاج وقت ومساحة، وبنقولها الحجم قبل ما تبدأ */
+  async function exportMedia() {
+    if (!window.MarsaContentDB) {
+      if (UI) UI.toast("مفيش صور أو فيديوهات محفوظة لسه.", "info");
+      return { bytes: 0, items: 0 };
+    }
+    if (UI) UI.toast("بنجهّز صورك وفيديوهاتك…", "info");
+    let media = null;
+    try {
+      media = await window.MarsaContentDB.exportAll();
+    } catch (error) {
+      console.warn("Marsa Backup: media export failed", error);
+      if (UI) UI.toast("تعذّر تجهيز الملف. جرّبي تاني ومساحة التخزين فاضية شوية.", "warning");
+      return { bytes: 0, items: 0 };
+    }
+    const items = (media && media.items) || [];
+    if (!items.length) {
+      if (UI) UI.toast("مفيش صور أو فيديوهات محفوظة لسه.", "info");
+      return { bytes: 0, items: 0 };
+    }
+    const bytes = download(media, filename().replace(".json", "-media.json"));
+    markBackup("media", bytes);
+    if (UI) UI.toast(`جاهز: ${items.length} عنصر (${Math.round(bytes / 1048576 * 10) / 10} ميجا).`, "success");
+    return { bytes, items: items.length };
+  }
+
+  async function exportBackup() {
+    const data = exportData();
+    const media = await exportMedia();
+    return { data, media };
   }
 
   function applyBackup(parsed) {
@@ -144,6 +193,7 @@
 
   function panel() {
     const count = keys().length;
+    const last = lastBackup();
     UI.openModal({
       title: "حفظ بياناتك واستعادتها",
       eyebrow: "أمان ونسخ احتياطي",
@@ -151,19 +201,35 @@
         <p class="soft-note">كل ملاحظاتك، مهامك، ختمتك، ومساحاتك محفوظة على جهازك بس. خدي نسخة من وقت لآخر عشان ما تضيعيش لو احتجتِ تبدّلي جهاز أو تعملي إعادة ضبط.</p>
         <div class="backup-stats">
           <span><strong>${count}</strong> ملف محفوظ</span>
-          <span>آخر حفظ: ${new Date().toLocaleDateString("ar-EG")}</span>
+          <span>آخر نسخة: <b data-backup-last>${last ? new Date(last.at).toLocaleDateString("ar-EG") : "لسه مفيش"}</b></span>
         </div>
         <div class="backup-actions">
-          <button class="btn btn-primary" type="button" data-backup-export>تحميل نسخة احتياطية</button>
-          <label class="btn btn-soft backup-import">
+          <button class="btn btn-primary" type="button" data-backup-export>نسخة البيانات (سريعة)</button>
+          <button class="btn btn-soft" type="button" data-backup-media>الصور والفيديوهات</button>
+        </div>
+        <p class="backup-split">نسخة البيانات صغيرة وبتحفظ كل حاجة كتبتيها. الصور والفيديوهات ملف تاني لوحدهم، لأنهم أكبر بكتير — خديهم لما يكون عندك وقت ومساحة.</p>
+        <div class="backup-actions backup-restore">
+          <label class="btn btn-ghost backup-import">
             <input type="file" accept="application/json,.json" data-backup-input hidden>
             استعادة من ملف
           </label>
         </div>
-        <p class="life-card-note">الملف بيحفظ كل حاجة داخل التطبيق ومفيش منه نسخة على أي سيرفر.</p>
+        <p class="life-card-note">الملفات بتنزل على جهازك ومفيش منها نسخة على أي سيرفر.</p>
       `,
       onMount: (body) => {
-        body.querySelector("[data-backup-export]").addEventListener("click", exportBackup);
+        const stamp = body.querySelector("[data-backup-last]");
+        const paintLast = () => {
+          const last = lastBackup();
+          if (stamp) stamp.textContent = last ? new Date(last.at).toLocaleDateString("ar-EG") : "لسه مفيش";
+        };
+        body.querySelector("[data-backup-export]").addEventListener("click", () => {
+          exportData();
+          paintLast();
+        });
+        body.querySelector("[data-backup-media]").addEventListener("click", async () => {
+          await exportMedia();
+          paintLast();
+        });
         const input = body.querySelector("[data-backup-input]");
         input.addEventListener("change", (event) => {
           restoreFromFile(event.target.files && event.target.files[0]);
@@ -180,5 +246,5 @@
     }
   });
 
-  window.MarsaBackup = { panel, exportBackup, collect, applyBackup, restoreMedia, restoreFromFile };
+  window.MarsaBackup = { panel, exportBackup, exportData, exportMedia, collect, applyBackup, restoreMedia, restoreFromFile, lastBackup };
 })();
