@@ -40,7 +40,11 @@
     const chosen = MOODS.indexOf(value) === -1 ? "hadi" : value;
     const root = document.documentElement;
     root.dataset.mood = chosen;
-    if (window.MarsaTheme && window.MarsaTheme.apply) {
+    /* If she picked a theme with the moon button, that choice wins on boot;
+       the mood only paints the theme while no explicit choice exists. */
+    const explicit = read("marsa_theme_v1");
+    const mayPaint = persist !== false || (explicit !== "night" && explicit !== "warm");
+    if (mayPaint && window.MarsaTheme && window.MarsaTheme.apply) {
       window.MarsaTheme.apply(chosen === "layli" ? "night" : "warm", persist !== false);
     }
     if (persist !== false) write(MOOD_KEY, chosen);

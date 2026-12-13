@@ -11,6 +11,14 @@
   const NIGHT = "night";
   const WARM = "warm";
 
+  function stored() {
+    try {
+      return localStorage.getItem(KEY);
+    } catch (error) {
+      return null;
+    }
+  }
+
   function current() {
     return document.documentElement.dataset.theme === NIGHT ? NIGHT : WARM;
   }
@@ -55,7 +63,10 @@
   }
 
   function init() {
-    apply(current(), false);
+    /* An explicit choice from the moon button beats the mood default,
+       which is applied again on every boot by the welcome module. */
+    const saved = stored();
+    apply(saved === NIGHT || saved === WARM ? saved : current(), false);
     document.addEventListener("click", (event) => {
       const button = event.target.closest ? event.target.closest("[data-theme-toggle]") : null;
       if (!button) return;

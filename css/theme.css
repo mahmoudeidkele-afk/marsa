@@ -579,3 +579,188 @@ html[data-theme="night"] .audio-main-btn:hover {
     scroll-behavior: auto;
   }
 }
+
+/* ============================================================
+   Quran page — «ليل البحر»
+   The page painted its own light cards, so night text vanished
+   on cream surfaces. These rules put every Quran surface on the
+   night palette.
+   ============================================================ */
+html[data-theme="night"] .quran-hero {
+  border-color: var(--line);
+  background:
+    radial-gradient(circle at 15% 0%, rgba(88, 145, 147, 0.26), transparent 44%),
+    radial-gradient(circle at 86% 90%, rgba(210, 181, 126, 0.14), transparent 46%),
+    linear-gradient(135deg, #17262a, #1b2b2f 54%, #14262a);
+}
+
+html[data-theme="night"] .quran-hero-pattern {
+  opacity: 0.16;
+}
+
+html[data-theme="night"] .quran-hero-copy h1 {
+  color: var(--ink);
+}
+
+html[data-theme="night"] .quran-hero-copy h1 .display {
+  color: var(--gold);
+}
+
+html[data-theme="night"] .quran-hero-text,
+html[data-theme="night"] .quran-hero-stats small,
+html[data-theme="night"] .quran-khatma-note,
+html[data-theme="night"] .quran-hero-listen-note {
+  color: var(--ink-soft);
+}
+
+html[data-theme="night"] .quran-hero-stats strong {
+  color: var(--ink);
+}
+
+html[data-theme="night"] .quran-hero-listen,
+html[data-theme="night"] .quran-hero-khatma,
+html[data-theme="night"] .quran-hero-lastread {
+  border-color: var(--line);
+  background: rgba(24, 35, 40, 0.74);
+}
+
+html[data-theme="night"] .quran-khatma-ring {
+  background: conic-gradient(var(--gold) calc(var(--value, 0) * 1%), rgba(210, 181, 126, 0.16) 0);
+}
+
+html[data-theme="night"] .quran-view-switch {
+  border-color: var(--line);
+  background: var(--surface-glass);
+}
+
+html[data-theme="night"] .quran-view-switch button.is-active {
+  color: #0d2224;
+  background: var(--teal);
+}
+
+html[data-theme="night"] .quran-sidebar,
+html[data-theme="night"] .quran-welcome,
+html[data-theme="night"] .quran-reader,
+html[data-theme="night"] .reader-head,
+html[data-theme="night"] .reader-scroll {
+  border-color: var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+html[data-theme="night"] .search-box,
+html[data-theme="night"] .quran-search .input,
+html[data-theme="night"] .library-count {
+  border-color: var(--line);
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+html[data-theme="night"] .library-count {
+  color: var(--ink-soft);
+}
+
+html[data-theme="night"] .filter-btn {
+  border-color: var(--line);
+  background: var(--surface-2);
+  color: var(--ink-soft);
+}
+
+html[data-theme="night"] .filter-btn.is-active {
+  border-color: var(--teal);
+  background: var(--teal);
+  color: #0d2224;
+}
+
+html[data-theme="night"] .surah-item {
+  color: var(--ink);
+}
+
+html[data-theme="night"] .surah-item:hover {
+  background: var(--surface-2);
+}
+
+html[data-theme="night"] .surah-item.is-active {
+  border-color: var(--line);
+  background: var(--teal-mist);
+}
+
+html[data-theme="night"] .surah-number {
+  border-color: rgba(210, 181, 126, 0.28);
+  color: var(--gold);
+  background: rgba(210, 181, 126, 0.12);
+}
+
+html[data-theme="night"] .surah-item.is-active .surah-number {
+  border-color: var(--gold);
+  color: #0d2224;
+  background: var(--gold);
+}
+
+html[data-theme="night"] .reader-title-group h2,
+html[data-theme="night"] .ayah-text,
+html[data-theme="night"] .quran-font {
+  color: var(--ink);
+}
+
+html[data-theme="night"] .quran-basmala,
+html[data-theme="night"] .reader-basmala {
+  color: var(--gold);
+}
+
+html[data-theme="night"] .surah-end,
+html[data-theme="night"] .adhkar-panel,
+html[data-theme="night"] .adhkar-banner,
+html[data-theme="night"] .adhkar-quote,
+html[data-theme="night"] .adhkar-tip,
+html[data-theme="night"] .adhkar-dua-card,
+html[data-theme="night"] .dhikr-card {
+  border-color: var(--line);
+  background: var(--surface);
+}
+
+html[data-theme="night"] .quran-khatma-ring::before {
+  background: var(--surface-2);
+}
+
+html[data-theme="night"] .reader-settings {
+  border-color: var(--line);
+  background: rgba(24, 35, 40, 0.78);
+}
+
+html[data-theme="night"] .reader-setting {
+  color: var(--ink-soft);
+}
+
+html[data-theme="night"] .surah-item {
+  background: transparent;
+}
+
+html[data-theme="night"] .surah-list {
+  background: transparent;
+}
+
+html[data-theme="night"] .adhkar-total,
+html[data-theme="night"] .adhkar-category {
+  border-color: var(--line);
+  background: rgba(24, 35, 40, 0.72);
+  color: var(--ink);
+}
+
+html[data-theme="night"] .adhkar-category-icon {
+  color: #0d2224;
+}
+
+html[data-theme="night"] .btn-white {
+  border-color: var(--line);
+  background: var(--surface-3);
+  color: var(--ink);
+}
+
+html[data-theme="night"] .adhkar-dua-card,
+html[data-theme="night"] .adhkar-list-head,
+html[data-theme="night"] .adhkar-memorial-link {
+  border-color: var(--line);
+  background: var(--surface-2);
+  color: var(--ink);
+}
