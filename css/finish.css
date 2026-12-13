@@ -651,3 +651,10 @@ body.has-install-card.install-compact .main {
   font-size: 0.78rem;
   color: var(--ink-soft);
 }
+
+.focus-log {
+  margin: 6px 0 0;
+  font-size: 0.74rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}

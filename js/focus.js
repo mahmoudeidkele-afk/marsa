@@ -20,16 +20,19 @@
   function load() {
     try {
       const saved = JSON.parse(localStorage.getItem(KEY));
-      if (saved && saved.settings) return { ...DEFAULTS, ...saved.settings, sessions: saved.sessions || 0 };
+      if (saved && saved.settings) {
+        return { ...DEFAULTS, ...saved.settings, sessions: saved.sessions || 0, log: Array.isArray(saved.log) ? saved.log : [] };
+      }
     } catch (error) { /* start fresh */ }
-    return { ...DEFAULTS, sessions: 0 };
+    return { ...DEFAULTS, sessions: 0, log: [] };
   }
 
   function save() {
     try {
       localStorage.setItem(KEY, JSON.stringify({
         settings: { focus: settings.focus, short: settings.short, long: settings.long },
-        sessions: settings.sessions
+        sessions: settings.sessions,
+        log: settings.log
       }));
     } catch (error) { /* ignore */ }
   }
@@ -119,6 +122,7 @@
     chime();
     if (mode === "focus") {
       settings.sessions += 1;
+      settings.log = (settings.log || []).concat([{ at: new Date().toISOString(), minutes: Number(settings.focus) || 25 }]).slice(-240);
       save();
       setMode(settings.sessions % 4 === 0 ? "long" : "short");
       if (UI) UI.toast("أحسنت! خذي استراحة مستحقّة.", "success");
@@ -140,6 +144,31 @@
     else start();
   }
 
+  function totals() {
+    const log = settings.log || [];
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const weekAgo = new Date(today.getTime() - 6 * 86400000);
+    let todayMinutes = 0;
+    let weekMinutes = 0;
+    let todayCount = 0;
+    const days = new Set();
+    log.forEach((entry) => {
+      const at = new Date(entry.at);
+      if (Number.isNaN(at.getTime())) return;
+      const minutes = Number(entry.minutes) || 0;
+      if (at >= today) {
+        todayMinutes += minutes;
+        todayCount += 1;
+      }
+      if (at >= weekAgo) {
+        weekMinutes += minutes;
+        days.add(at.toDateString());
+      }
+    });
+    return { todayMinutes, weekMinutes, todayCount, activeDays: days.size };
+  }
+
   function widget() {
     return `
       <div class="focus-widget" data-focus-widget>
@@ -159,7 +188,8 @@
             <button class="btn btn-primary" type="button" data-focus-toggle>${running ? "إيقاف مؤقت" : "ابدأ"}</button>
             <button class="btn btn-ghost" type="button" data-focus-reset>إعادة</button>
           </div>
-          <p class="focus-count">جلسات اليوم: <strong data-focus-sessions>${settings.sessions}</strong></p>
+          <p class="focus-count">جلسات اليوم: <strong data-focus-sessions>${totals().todayCount}</strong></p>
+          <p class="focus-log">${totals().todayMinutes ? `تركيز النهاردة: <strong>${totals().todayMinutes} دقيقة</strong> • آخر ٧ أيام: ${totals().weekMinutes} دقيقة` : "أول جلسة النهاردة تتحسب هنا."}</p>
         </div>
       </div>
     `;
@@ -185,6 +215,6 @@
     if (event.target.closest("[data-open-focus]")) { event.preventDefault(); panel(); }
   });
 
-  window.MarsaFocus = { widget, panel, start, pause, setMode, get running() { return running; } };
+  window.MarsaFocus = { widget, panel, start, pause, setMode, totals, get running() { return running; } };
   setTimeout(paint, 0);
 })();
