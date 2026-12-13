@@ -151,6 +151,10 @@
 
   function boot() {
     applyMood(mood(), false);
+    /* اللي عندها اسم محفوظ من نسخة قديمة مش نسألها تاني */
+    if (!done() && window.MarsaProfile && window.MarsaProfile.state && String(window.MarsaProfile.state.owner || "").trim()) {
+      write(SEEN_KEY, "done");
+    }
     window.setTimeout(() => {
       if (done()) return;
       const dialog = document.getElementById("app-modal");
