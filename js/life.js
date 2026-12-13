@@ -330,7 +330,7 @@
       emptyTitle: "لسه مفيش إطلالة محفوظة",
       emptyText: "صوّري اللوك أو اكتبي القطع، وحددي المناسبة، واحفظيها هنا.",
       icon: "shirt",
-      advice: true,
+      advice: false,
       fields: [
         { name: "title", label: "اسم اللوك", type: "text", required: true, placeholder: "مثلاً: لوك الجامعة" },
         { name: "occasion", label: "المناسبة", type: "text", placeholder: "خروج، فرح، يوم عادي…" },
@@ -346,7 +346,7 @@
       emptyTitle: "لسه مفيش لوك محفوظ",
       emptyText: "احفظي لوك مكياج أو تسريحة شعر، والمنتجات اللي عملتيها بيها.",
       icon: "palette",
-      advice: true,
+      advice: false,
       fields: [
         { name: "title", label: "اسم اللوك", type: "text", required: true, placeholder: "مثلاً: مكياج ناعم للنهار" },
         { name: "products", label: "المنتجات (كل واحد في سطر)", type: "textarea", placeholder: "كريم أساس…\nماسكارا…\nأحمر شفايف…" },
@@ -403,7 +403,6 @@
           ${meta ? `<p class="lf-item-meta">${esc(meta)}</p>` : ""}
           ${products.length ? `<ul class="lf-products">${products.map((line) => `<li>${esc(line)}</li>`).join("")}</ul>` : ""}
           ${item.note ? `<p class="lf-item-note">${esc(item.note)}</p>` : ""}
-          ${item.advice && item.advice.text ? `<div class="lf-advice"><span class="lf-advice-label">${UI.icon("sparkles")} رأي المساعد • ${esc(UI.relativeDay(item.advice.at))}</span><p>${esc(item.advice.text)}</p></div>` : ""}
           <div class="lf-item-actions">
             <button class="btn btn-ghost btn-sm" type="button" data-lf-edit="${kind}:${attr(item.id)}">${UI.icon("edit")} تعديل</button>
             ${item.photoId ? `<button class="btn btn-ghost btn-sm" type="button" data-lf-unphoto="${kind}:${attr(item.id)}">${UI.icon("image")} شيل الصورة</button>` : ""}
@@ -1317,13 +1316,6 @@
     note: "مساعدة الصور شغالة لما يكون في مفتاح Gemini محفوظ في إعدادات المساعد"
   };
 
-  function defaultQuestion(kind) {
-    if (kind === "makeup") {
-      return "شوفي لوك المكياج ده وقوليلي رأيِك: مناسب لإيه، وإيه اللي ممكن يبقى أحسن؟ اتكلمي بصراحة وبلطف.";
-    }
-    return "شوفي اللوك ده وقوليلي رأيِك: يناسب المناسبة؟ وإيه اللي ممكن يخليه أحسن؟ اتكلمي بصراحة وبلطف.";
-  }
-
   async function ensureChat() {
     if (window.MarsaChat) return window.MarsaChat;
     try {
@@ -1332,107 +1324,6 @@
       return null;
     }
     return window.MarsaChat || null;
-  }
-
-  async function photoPayload(item) {
-    if (!DB || !item || !item.photoId) return null;
-    try {
-      const blob = await DB.blobOf(item.photoId);
-      if (!blob) return null;
-      const data = await DB.blobToBase64(blob);
-      if (!data) return null;
-      return { mime: blob.type || "image/jpeg", data: data };
-    } catch (error) {
-      return null;
-    }
-  }
-
-  async function requestImageAdvice(options) {
-    /* مقفول: مفيش أي مسار يبعت صورة من جهازها لأي مكان. */
-    return { ok: false, reason: "disabled", text: "الميزة دي مقفولة في النسخة المنشورة." };
-    // eslint-disable-next-line no-unreachable
-    const opts = options || {};
-    const kind = opts.kind === "makeup" ? "makeup" : "outfits";
-    const item = (state[kind] || []).find((row) => row.id === opts.itemId);
-    if (!item) return { ok: false, reason: "item-not-found", text: "" };
-    const chat = await ensureChat();
-    if (!chat) return { ok: false, reason: "chat-unavailable", text: "تعذّر تحميل المساعد. جرّبي تاني." };
-    chat.reloadConfig();
-    if (!chat.configured()) {
-      return { ok: false, reason: "no-key", text: "محتاجة مفتاح Gemini في إعدادات المساعد الأول." };
-    }
-    const image = await photoPayload(item);
-    if (!image) return { ok: false, reason: "no-image", text: "مفيش صورة محفوظة للعنصر ده." };
-    const question = String(opts.question || "").trim() || defaultQuestion(kind);
-    const result = await chat.askAboutImage({ question: question, image: image });
-    if (result.ok) {
-      item.advice = { text: result.text, question: question, at: new Date().toISOString() };
-      item.updatedAt = new Date().toISOString();
-      save();
-    }
-    return result;
-  }
-
-  function openAdvice(kind, itemId) {
-    const item = (state[kind] || []).find((row) => row.id === itemId);
-    if (!item) return;
-    const hasPhoto = Boolean(item.photoId);
-    UI.openModal({
-      eyebrow: "رأي المساعد في الصورة",
-      title: esc(item.title || "رأي في الصورة"),
-      size: "narrow",
-      body: hasPhoto
-        ? `
-        <p class="soft-note">الصورة هتتبعت لجوجل (Gemini) مع سؤالك، في الطلب ده بس. مش بتتخزن عندهم ومش بتترفع لأي مكان تاني، والمفتاح والرد محفوظين على جهازك.</p>
-        <p class="soft-note lf-advice-caveat">جوجل بتقول إن المحتوى على الخطة المجانية ممكن تستخدمه لتحسين خدماتها.</p>
-        <label class="field">
-          <span>سؤالك</span>
-          <textarea class="input" rows="3" maxlength="400" data-lf-advice-question>${esc(defaultQuestion(kind))}</textarea>
-        </label>
-        <div class="lf-advice-result" data-lf-advice-result hidden></div>
-        <div class="modal-actions">
-          <button class="btn btn-primary" type="button" data-lf-advice-ask>${UI.icon("sparkles")} اسألي المساعد</button>
-          <button class="btn btn-ghost" type="button" data-close-modal>إغلاق</button>
-        </div>
-      `
-        : `
-        <p class="soft-note">${esc(item.title || "العنصر ده")} لسه من غير صورة. ضيفي صورة الأول، وبعدها المساعد يقدر يبص عليها.</p>
-        <div class="modal-actions">
-          <button class="btn btn-primary" type="button" data-close-modal>تمام</button>
-        </div>
-      `,
-      onMount(body, dialog) {
-        const ask = body.querySelector("[data-lf-advice-ask]");
-        if (!ask) return;
-        const out = body.querySelector("[data-lf-advice-result]");
-        const field = body.querySelector("[data-lf-advice-question]");
-        ask.addEventListener("click", async () => {
-          ask.disabled = true;
-          const original = ask.innerHTML;
-          ask.innerHTML = "بنسأل…";
-          if (out) {
-            out.hidden = false;
-            out.textContent = "بنبعت الصورة والسؤال…";
-          }
-          const result = await requestImageAdvice({
-            kind: kind,
-            itemId: item.id,
-            question: field ? field.value : ""
-          });
-          ask.disabled = false;
-          ask.innerHTML = original;
-          if (out) {
-            out.hidden = false;
-            out.textContent = result.text || "حصلت مشكلة.";
-            out.classList.toggle("is-error", !result.ok);
-          }
-          if (result.ok) {
-            UI.toast("اتحفظ الرد على جهازك.", "success");
-            repaint();
-          }
-        });
-      }
-    });
   }
 
   /* ---------------- فيديوهاتي ---------------- */
@@ -2114,8 +2005,7 @@
     load: load,
     save: save,
     BLOCKS: BLOCKS,
-    vision: VISION,
-    requestImageAdvice: requestImageAdvice
+    vision: VISION
   };
 
   window.MarsaPages = window.MarsaPages || {};

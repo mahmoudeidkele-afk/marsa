@@ -1,0 +1,243 @@
+/* ============================================================
+   Marsa — persona (welcome + mood)
+   شاشة أول مرة بتسأل عن الاسم والمزاج، وكل حاجة على الجهاز بس.
+   ============================================================ */
+
+/* ---------- مزاج «دافي»: نغمات رملية بدل الأخضر البحري ---------- */
+
+html[data-mood="dafi"] {
+  --teal: #a4713f;
+  --teal-deep: #7c5227;
+  --teal-darkest: #5f3d1c;
+  --teal-soft: #f0e2cf;
+  --teal-mist: #faf2e6;
+  --sand: #d9b98c;
+  --sand-soft: #f7ecdb;
+}
+
+html[data-mood="dafi"] .btn-primary {
+  background: linear-gradient(135deg, #7c5227, #b07a45);
+  box-shadow: 0 12px 24px -16px rgba(95, 61, 28, 0.6);
+}
+
+html[data-mood="dafi"] .btn-primary:hover {
+  background: linear-gradient(135deg, #6a4520, #a06c3a);
+  box-shadow: 0 15px 26px -15px rgba(95, 61, 28, 0.65);
+}
+
+html[data-mood="dafi"] body {
+  background-image:
+    radial-gradient(120% 70% at 100% 0%, rgba(217, 185, 140, 0.32), transparent 60%),
+    radial-gradient(90% 60% at 0% 100%, rgba(164, 113, 63, 0.14), transparent 65%);
+}
+
+/* ---------- شاشة الترحيب ---------- */
+
+body.welcome-open {
+  overflow: hidden;
+}
+
+.welcome-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  display: grid;
+  place-items: center;
+  padding: 22px 18px calc(22px + env(safe-area-inset-bottom, 0px));
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgba(217, 195, 166, 0.55), transparent 62%),
+    radial-gradient(100% 70% at 0% 100%, rgba(47, 115, 121, 0.28), transparent 66%),
+    #f7f3ea;
+  animation: welcomeFade 0.4s ease both;
+  overflow-y: auto;
+}
+
+html[data-theme="night"] .welcome-screen {
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgba(60, 90, 96, 0.55), transparent 62%),
+    radial-gradient(100% 70% at 0% 100%, rgba(16, 59, 64, 0.6), transparent 66%),
+    #101a1d;
+}
+
+.welcome-screen.is-out {
+  animation: welcomeOut 0.32s ease both;
+}
+
+.welcome-card {
+  width: 100%;
+  max-width: 430px;
+  background: rgba(253, 251, 246, 0.97);
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  box-shadow: 0 30px 70px rgba(23, 61, 65, 0.22);
+  padding: 26px 22px 22px;
+  text-align: center;
+  animation: welcomeRise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+html[data-theme="night"] .welcome-card {
+  background: rgba(24, 34, 38, 0.97);
+}
+
+.welcome-mark {
+  margin: 0 0 10px;
+  font-size: 0.8rem;
+  letter-spacing: 0.24em;
+  color: var(--teal);
+  font-weight: 700;
+}
+
+.welcome-card h1 {
+  margin: 0 0 8px;
+  font-size: 1.5rem;
+  line-height: 1.35;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.welcome-lede {
+  margin: 0 auto 18px;
+  max-width: 34ch;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+
+.welcome-form {
+  display: grid;
+  gap: 16px;
+  text-align: right;
+}
+
+.welcome-moods {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.welcome-moods legend {
+  font-size: 0.86rem;
+  color: var(--ink-soft);
+  margin-bottom: 8px;
+  padding: 0;
+}
+
+.welcome-mood-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.welcome-mood {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  padding: 10px 8px;
+  min-height: 96px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: #fffdf8;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.welcome-mood strong {
+  font-size: 0.86rem;
+}
+
+.welcome-mood span:last-child {
+  font-size: 0.68rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.welcome-mood[aria-pressed="true"] {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 2px rgba(47, 115, 121, 0.18), 0 10px 22px rgba(23, 61, 65, 0.12);
+}
+
+.welcome-mood:active {
+  transform: scale(0.98);
+}
+
+.welcome-mood-swatch {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(32, 56, 58, 0.12);
+}
+
+.welcome-mood-swatch[data-swatch="hadi"] {
+  background: linear-gradient(140deg, #2f7379, #cfe3dd);
+}
+
+.welcome-mood-swatch[data-swatch="dafi"] {
+  background: linear-gradient(140deg, #a4713f, #f0dcc0);
+}
+
+.welcome-mood-swatch[data-swatch="layli"] {
+  background: linear-gradient(140deg, #16232a, #3c5a60);
+}
+
+.welcome-note {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.65;
+  color: var(--ink-soft);
+  background: var(--teal-mist);
+  border-radius: 12px;
+  padding: 9px 11px;
+}
+
+.welcome-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.welcome-actions .btn {
+  min-height: 46px;
+  width: 100%;
+  flex: 0 0 auto;
+  justify-content: center;
+  text-align: center;
+}
+
+@keyframes welcomeFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes welcomeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes welcomeRise {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-screen,
+  .welcome-card,
+  .welcome-screen.is-out {
+    animation: none;
+  }
+}
+
+@media (max-height: 700px) {
+  .welcome-card {
+    padding: 20px 16px 18px;
+    border-radius: 22px;
+  }
+  .welcome-card h1 {
+    font-size: 1.3rem;
+  }
+  .welcome-mood {
+    min-height: 84px;
+  }
+}

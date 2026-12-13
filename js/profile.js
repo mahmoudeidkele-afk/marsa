@@ -88,6 +88,26 @@
             <span>سطر صغير تحبي يظهر مع الذكرى (اختياري)</span>
             <input class="input" name="note" type="text" maxlength="160" value="${UI.escapeAttr(state.note)}" placeholder="دعاء أو جملة قصيرة">
           </label>
+          <fieldset class="welcome-moods profile-moods">
+            <legend>مزاج الشكل</legend>
+            <div class="welcome-mood-row">
+              <button class="welcome-mood" type="button" data-mood-pick="hadi" aria-pressed="false">
+                <span class="welcome-mood-swatch" data-swatch="hadi" aria-hidden="true"></span>
+                <strong>هادي</strong>
+                <span>أخضر بحري وورق فاتح</span>
+              </button>
+              <button class="welcome-mood" type="button" data-mood-pick="dafi" aria-pressed="false">
+                <span class="welcome-mood-swatch" data-swatch="dafi" aria-hidden="true"></span>
+                <strong>دافي</strong>
+                <span>نغمات رملية ودفء خفيف</span>
+              </button>
+              <button class="welcome-mood" type="button" data-mood-pick="layli" aria-pressed="false">
+                <span class="welcome-mood-swatch" data-swatch="layli" aria-hidden="true"></span>
+                <strong>ليلي</strong>
+                <span>خلفية غامقة لآخر اليوم</span>
+              </button>
+            </div>
+          </fieldset>
           <p class="life-card-note">مفيش أي حاجة من دي بتتبعت لأي مكان، ومش بتتحفظ في أي نسخة احتياطية غير على جهازك.</p>
           <div class="modal-actions">
             <button class="btn btn-primary" type="submit">احفظي</button>
@@ -97,6 +117,12 @@
       `,
       onMount(body, dialog) {
         const form = body.querySelector("[data-profile-form]");
+        if (window.MarsaWelcome && window.MarsaWelcome.applyMood) window.MarsaWelcome.applyMood(window.MarsaWelcome.mood(), false);
+        body.querySelectorAll("[data-mood-pick]").forEach((button) => {
+          button.addEventListener("click", () => {
+            if (window.MarsaWelcome && window.MarsaWelcome.applyMood) window.MarsaWelcome.applyMood(button.dataset.moodPick, true);
+          });
+        });
         form.addEventListener("submit", (event) => {
           event.preventDefault();
           save({
@@ -113,6 +139,7 @@
   }
 
   function maybeFirstRun() {
+    if (window.MarsaWelcome && !window.MarsaWelcome.done()) return;
     const dialog = document.getElementById("app-modal");
     if (dialog && dialog.open) {
       window.setTimeout(maybeFirstRun, 4000);

@@ -190,9 +190,6 @@
         .filter((message) => message.role !== "system")
         .map((message) => {
           const parts = [];
-          if (message.image && message.image.data) {
-            parts.push({ inlineData: { mimeType: message.image.mime || "image/jpeg", data: message.image.data } });
-          }
           if (String(message.content || "").trim()) parts.push({ text: String(message.content) });
           return { role: message.role === "assistant" ? "model" : "user", parts: parts };
         })
@@ -767,58 +764,6 @@
   }
 
 
-  /* ---------- مساعدة الصور ---------- */
-
-  /* صورة واحدة + سؤال، ورد كامل (مش streaming).
-     الصورة بتتبعت للمزوّد في الطلب ده بس — مش بتتخزن عند أي حد، ومش بتتحفظ غير على الجهاز. */
-  async function askAboutImage(options) {
-    /* مقفول: صورة المستخدمة مابتخرجش من الجهاز. */
-    return { ok: false, reason: "disabled", text: "" };
-    // eslint-disable-next-line no-unreachable
-    const config = state.config;
-    if (!configured()) return { ok: false, reason: "no-key", text: "" };
-    const image = options && options.image;
-    if (!image || !image.data) return { ok: false, reason: "no-image", text: "" };
-    const question = String((options && options.question) || "").trim();
-    const messages = [
-      { role: "system", content: SYSTEM_PROMPT },
-      {
-        role: "user",
-        content: question || "شوفي الصورة دي وقولي رأيك بهدوء.",
-        image: { mime: image.mime || "image/jpeg", data: image.data }
-      }
-    ];
-    const request = buildRequest(config, messages, { temperature: 0.4, stream: false });
-    let response;
-    try {
-      response = await fetch(request.url, {
-        method: "POST",
-        headers: request.headers,
-        body: JSON.stringify(request.body)
-      });
-    } catch (error) {
-      return { ok: false, reason: "network", text: friendlyError(error) };
-    }
-    if (!response.ok) {
-      let detail = "";
-      try {
-        detail = await response.text();
-      } catch (error) {
-        detail = "";
-      }
-      return { ok: false, reason: "http", text: friendlyError(new Error(`HTTP ${response.status}: ${detail.slice(0, 160)}`)) };
-    }
-    const raw = await response.text();
-    let text = "";
-    try {
-      text = deltaOf(JSON.parse(raw)).trim();
-    } catch (error) {
-      text = "";
-    }
-    if (!text) return { ok: false, reason: "empty", text: "المزوّد رجّع رد فاضي. جرّبي تاني." };
-    return { ok: true, text: text };
-  }
-
   window.MarsaPages.chat = { render, mount };
   window.MarsaChat = {
     send,
@@ -826,7 +771,6 @@
     config: () => state.config,
     chats: () => state.chats,
     configured: configured,
-    askAboutImage: askAboutImage,
     reloadConfig: function () {
       state.config = loadConfig();
       return state.config;
