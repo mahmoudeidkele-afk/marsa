@@ -156,16 +156,24 @@
           <h1>مصحفك <span class="display">وسكينته</span></h1>
           <p class="quran-basmala quran-font">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
           <p class="quran-hero-text">كل آية هنا مساحة صغيرة تعيد ترتيب القلب. اقرئي بلا عجلة، واستمعي بصوت يريحك.</p>
+          <div class="quran-hero-listen">
+            <label class="quran-hero-reciter">
+              <span>${UI.icon("volume")} القارئ</span>
+              <select class="select select-compact" data-reciter-select aria-label="اختيار القارئ">${reciterOptions(currentReciterId())}</select>
+            </label>
+            <p class="quran-hero-listen-note">تسمعي بصوتها في المصحف كله، واختيارك محفوظ على جهازك.</p>
+          </div>
           <div class="quran-hero-actions">
             <button class="btn btn-primary" type="button" data-continue-reading>
               <svg class="icon"><use href="#icon-book"></use></svg>
-              ${last ? `متابعة سورة ${UI.escapeHTML((getSurahMeta(last.surah) || {}).name || "")}` : "ابدئي من الفاتحة"}
+              ${last ? "كمّلي من آخر موضع" : "ابدئي من الفاتحة"}
             </button>
             <button class="btn btn-ghost" type="button" data-goto-adhkar>
               <svg class="icon"><use href="#icon-sunrise"></use></svg>
               أذكار اليوم
             </button>
           </div>
+          ${last ? `<p class="quran-hero-lastread">آخر موضع: سورة ${UI.escapeHTML((getSurahMeta(last.surah) || {}).name || "")} • الآية ${UI.toArabicDigits(last.ayah)}</p>` : ""}
         </div>
         <div class="quran-hero-khatma">
           <span class="quran-khatma-label">ختمتي</span>

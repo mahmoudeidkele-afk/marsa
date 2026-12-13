@@ -132,6 +132,12 @@
       if (window.MarsaProfile) {
         window.MarsaProfile.save({ owner: name });
         window.MarsaProfile.personalize(document);
+        /* الصفحة اللي ورا الشاشة تعيد رسم نفسها بالاسم الجديد من غير reload */
+        if (window.MarsaApp && window.MarsaApp.refresh) {
+          window.setTimeout(() => {
+            try { window.MarsaApp.refresh(); } catch (error) { /* ignore */ }
+          }, 320);
+        }
       }
       applyMood(mood(), true);
       close(el, false);

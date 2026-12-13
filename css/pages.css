@@ -7640,3 +7640,67 @@ body.memorial-mode .sidebar-inner {
   font-size: 10.5px;
   font-weight: 600;
 }
+
+/* ---------- أول شاشة في القرآن: القارئ وختمتها فوق ---------- */
+
+.quran-hero-listen {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: rgba(255, 253, 247, 0.72);
+  border: 1px solid rgba(23, 61, 65, 0.12);
+  max-width: 460px;
+}
+
+.quran-hero-reciter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.quran-hero-reciter > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.quran-hero-reciter .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.quran-hero-reciter .select {
+  max-width: 190px;
+}
+
+.quran-hero-listen-note {
+  margin: 0;
+  font-size: 0.7rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.quran-hero-lastread {
+  margin: 10px 0 0;
+  font-size: 0.76rem;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 480px) {
+  .quran-hero-listen {
+    gap: 6px;
+    padding: 9px 10px;
+  }
+  .quran-hero-reciter .select {
+    max-width: 150px;
+    font-size: 0.8rem;
+  }
+}
