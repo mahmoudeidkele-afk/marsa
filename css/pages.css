@@ -6441,7 +6441,7 @@ body.memorial-mode .sidebar-inner {
 }
 
 .fashion-hero-copy h1 .display {
-  display: inline-block;
+  display: block;
   margin-top: 4px;
   color: #a86755;
   font-size: 0.73em;
