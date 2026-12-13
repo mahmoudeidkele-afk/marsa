@@ -1144,6 +1144,13 @@ a.you-person:hover {
   word-break: break-word;
 }
 
+.no-closing {
+  margin: 0 0 6px;
+  font-size: 0.95rem;
+  line-height: 1.95;
+  color: var(--ink);
+}
+
 @media (max-width: 560px) {
   .gn-hero {
     padding: 20px 16px;

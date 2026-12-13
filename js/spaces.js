@@ -1311,6 +1311,7 @@
             <a class="spaces-door" href="#/daily"><span>${UI.icon("feather")}</span><strong>يومي</strong><small>مشترياتك، أدويتك، امتحاناتك</small></a>
             <a class="spaces-door" href="#/you"><span>${UI.icon("heart")}</span><strong>حاجات تخصك</strong><small>ملاحظات ومساحات شخصية</small></a>
             <a class="spaces-door" href="#/girls"><span>${UI.icon("venus")}</span><strong>ركن البنات</strong><small>الدورة، العناية، أمان</small></a>
+            <a class="spaces-door" href="#/nightone"><span>${UI.icon("moon")}</span><strong>ليلة الدخلة</strong><small>دليل واضح لأول مرة</small></a>
             <a class="spaces-door" href="#/chat"><span>${UI.icon("sparkles")}</span><strong>مساعد مَرْسَى</strong><small>أسئلة الدراسة والمراجعة</small></a>
           </div>
         </nav>

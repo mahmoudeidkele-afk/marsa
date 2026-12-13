@@ -4,7 +4,7 @@
    غير نت. الملفات الصوتية الخارجية مش بتتخزن (بتتسمع من النت).
    غيّر VERSION لو غيّرت أي ملف عشان التحديث ينزل للناس.
    ============================================================ */
-const VERSION = "4.1.0";
+const VERSION = "4.2.0";
 const CACHE = "marsa-shell-" + VERSION;
 
 /* الملفات اللي بتتحمّل مع التثبيت. التخزين بيتعمل ملف ملف، فأي ملف
@@ -90,6 +90,7 @@ const PRECACHE = [
   "./js/medical.js",
   "./js/memorial.js",
   "./js/native.js",
+  "./js/nightone.js",
   "./js/novels.js",
   "./js/nursing-tools.js",
   "./js/nursing.js",

@@ -264,3 +264,181 @@ html[data-theme="night"] .welcome-card {
     padding-bottom: 150px;
   }
 }
+
+/* ============================================================
+   Night sweep — nursing / spaces / life
+   These pages painted their own cream panels and thumbnails,
+   which stayed light while the night palette turned the text
+   light. This sheet loads last, so these rules win.
+   ============================================================ */
+html[data-theme="night"] .study-day-card {
+  border-color: var(--line);
+  background: linear-gradient(160deg, #1a2a2e, #16242a);
+  color: var(--ink);
+}
+
+html[data-theme="night"] .study-day-card .eyebrow,
+html[data-theme="night"] .study-day-card h2,
+html[data-theme="night"] .study-day-card h3,
+html[data-theme="night"] .study-day-card strong {
+  color: var(--ink);
+}
+
+html[data-theme="night"] .video-thumb,
+html[data-theme="night"] .video-thumb.video-tone-fundamentals,
+html[data-theme="night"] .video-thumb.video-tone-skills,
+html[data-theme="night"] .video-thumb.video-tone-meds,
+html[data-theme="night"] .video-thumb.video-tone-medical,
+html[data-theme="night"] .video-thumb.video-tone-pediatric,
+html[data-theme="night"] .video-thumb.video-tone-obgyn,
+html[data-theme="night"] .video-thumb.video-tone-emergency,
+html[data-theme="night"] .video-thumb.video-tone-osce {
+  background: linear-gradient(158deg, #1d2f33 0%, #17262b 60%, #1b2a2e 100%);
+}
+
+html[data-theme="night"] .video-thumb .video-pattern {
+  opacity: 0.25;
+}
+
+html[data-theme="night"] .video-thumb-icon,
+html[data-theme="night"] .video-play {
+  color: var(--teal);
+  background: rgba(127, 202, 194, 0.14);
+  border-color: rgba(127, 202, 194, 0.3);
+}
+
+html[data-theme="night"] .video-thumb .video-duration,
+html[data-theme="night"] .video-thumb .video-badge {
+  color: var(--ink-soft);
+  background: rgba(13, 26, 30, 0.7);
+}
+
+html[data-theme="night"] .library-footnote {
+  color: var(--muted);
+  background: transparent;
+}
+
+html[data-theme="night"] .spaces-door {
+  border-color: var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+html[data-theme="night"] .spaces-tabs {
+  border-color: var(--line);
+  background: var(--surface-glass);
+}
+
+html[data-theme="night"] .daily-quote-card {
+  border-color: var(--line);
+  background:
+    radial-gradient(at 95% 10%, rgba(210, 181, 126, 0.14), transparent 52%),
+    linear-gradient(150deg, #1a2a2e, #16242a);
+  color: var(--ink);
+}
+
+html[data-theme="night"] .daily-quote-card p,
+html[data-theme="night"] .daily-quote-card blockquote,
+html[data-theme="night"] .daily-quote-mark {
+  color: var(--ink);
+}
+
+html[data-theme="night"] .vault-stat-card,
+html[data-theme="night"] .vault-small-note {
+  border-color: var(--line);
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+html[data-theme="night"] .life-section,
+html[data-theme="night"] .life-section.vault-journal-section,
+html[data-theme="night"] .life-section.poetry-section {
+  border-color: var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+html[data-theme="night"] .poetry-card {
+  border-color: var(--line);
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+html[data-theme="night"] .poetry-card p,
+html[data-theme="night"] .poetry-card h3,
+html[data-theme="night"] .poetry-card cite {
+  color: var(--ink);
+}
+
+html[data-theme="night"] .life-section-head h2,
+html[data-theme="night"] .life-section h2,
+html[data-theme="night"] .life-section h3 {
+  color: var(--ink);
+}
+
+html[data-theme="night"] .life-section p,
+html[data-theme="night"] .life-section li {
+  color: var(--ink-soft);
+}
+
+html[data-theme="night"] .video-card:hover .video-play {
+  background: rgba(15, 29, 33, 0.9);
+  color: #f4f0e6;
+  border-color: rgba(127, 202, 194, 0.45);
+}
+
+html[data-theme="night"] .lf-video-play {
+  background: rgba(15, 29, 33, 0.82);
+  color: #f4f0e6;
+  border: 1px solid rgba(127, 202, 194, 0.35);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+/* hover states that flipped to light surfaces in night mode */
+html[data-theme="night"] .gl-term:hover,
+html[data-theme="night"] .gl-term:focus-visible {
+  background: var(--teal);
+  color: #0d2224;
+}
+
+html[data-theme="night"] .spaces-tab:hover {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+html[data-theme="night"] .spaces-tab > span {
+  background: rgba(127, 202, 194, 0.16);
+  color: var(--teal);
+}
+
+html[data-theme="night"] .spaces-tab.is-active > span {
+  background: rgba(255, 255, 255, 0.11);
+  color: var(--gold-soft);
+}
+
+html[data-theme="night"] .welcome-mood {
+  background: var(--surface-3);
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+html[data-theme="night"] .welcome-mood span:last-child {
+  color: var(--ink-soft);
+}
+
+html[data-theme="night"] .welcome-mood[aria-pressed="true"] {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 2px rgba(127, 202, 194, 0.24), 0 10px 22px rgba(0, 0, 0, 0.4);
+}
+
+html[data-theme="night"] .welcome-mood-swatch {
+  border-color: rgba(232, 239, 235, 0.22);
+}
+
+/* btn-white hover used to flash light-on-light during its 0.2s colour transition */
+html[data-theme="night"] .btn-white:hover,
+html[data-theme="night"] .btn-white:focus-visible {
+  background: #2c3f46;
+  color: #f4f0e6;
+  border-color: var(--line-strong);
+}
