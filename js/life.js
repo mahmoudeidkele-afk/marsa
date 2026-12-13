@@ -676,6 +676,16 @@
           </div>`
       });
     }
+    const groups = [];
+    entries.forEach((entry) => {
+      const name = entry.group || "معلومات";
+      let bucket = groups.find((item) => item.name === name);
+      if (!bucket) {
+        bucket = { name: name, items: [] };
+        groups.push(bucket);
+      }
+      bucket.items.push(entry);
+    });
     return partShell("married", {
       icon: "heart",
       title: "الحياة الزوجية",
@@ -683,9 +693,15 @@
       locked: true,
       body: `
         <div class="lf-entries">
-          ${entries
+          ${groups
             .map(
-              (entry) => `<div class="lf-entry"><h4>${esc(entry.title)}</h4><p>${esc(entry.text)}</p></div>`
+              (group) => `
+            <h5 class="lf-entry-group">${esc(group.name)}</h5>
+            ${group.items
+              .map(
+                (entry) => `<div class="lf-entry"><h4>${esc(entry.title)}</h4><p>${esc(entry.text)}</p></div>`
+              )
+              .join("")}`
             )
             .join("")}
         </div>
@@ -696,11 +712,17 @@
               <a class="btn btn-soft btn-sm" href="${attr(MARRIAGE_DATA.anatomy.url)}" target="_blank" rel="noopener">${UI.icon("external")} افتحي الشرح</a>
             </div>`
           : ""}
-        <p class="lf-foot lf-sources">
-          ${(MARRIAGE_DATA.sources || [])
-            .map((source) => `<a href="${attr(source.url)}" target="_blank" rel="noopener">${esc(source.label)}</a>`)
-            .join(" • ")}
-        </p>
+        <div class="lf-source-block">
+          <span class="lf-source-title">${UI.icon("file-text")} المصادر (كلها صفحات طبية حقيقية)</span>
+          <ul class="lf-source-list">
+            ${(MARRIAGE_DATA.sources || [])
+              .map(
+                (source) =>
+                  `<li><a href="${attr(source.url)}" target="_blank" rel="noopener">${esc(source.label)}</a></li>`
+              )
+              .join("")}
+          </ul>
+        </div>
         <button class="btn btn-ghost btn-sm" type="button" data-lf-m-lock>${UI.icon("lock")} اقفلي القسم تاني</button>
       `
     });
@@ -889,6 +911,15 @@
           <p>إطلالاتك، مكياجك، تجهيزك، مصاريفك، ذكرياتك، نواياك، وقراءاتك — كلها في مكان واحد، ومحفوظة على جهازك بس.</p>
           <button class="lf-customize" type="button" data-lf-customize>${UI.icon("sliders")} تخصيص الأقسام</button>
         </section>
+
+        ${shown.length > 1 ? `<nav class="lf-jump" aria-label="تنقل سريع بين الأقسام">
+          ${shown
+            .map((id) => {
+              const meta = blockMeta(id);
+              return `<button class="lf-jump-chip" type="button" data-lf-jump="${attr(id)}">${UI.icon(meta.icon)} ${esc(label(id, meta.label))}</button>`;
+            })
+            .join("")}
+        </nav>` : ""}
 
         ${shown.length ? shown.map(renderSection).join("") : `<p class="lf-foot">كل الأقسام مخفية. دوسي «تخصيص الأقسام» واختاري اللي يظهر.</p>`}
 
@@ -1509,6 +1540,13 @@
     if (advice) {
       const parts = String(advice.dataset.lfAdvice).split(":");
       openAdvice(parts[0], parts[1]);
+      return true;
+    }
+
+    const jump = target.closest("[data-lf-jump]");
+    if (jump) {
+      const section = document.getElementById("lf-" + jump.dataset.lfJump);
+      if (section && section.scrollIntoView) section.scrollIntoView({ behavior: "smooth", block: "start" });
       return true;
     }
 

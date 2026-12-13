@@ -997,3 +997,92 @@ html[data-theme="night"] .lf-entry {
     font-size: 0.68rem;
   }
 }
+
+.lf-entry-group {
+  margin: 10px 0 4px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  color: var(--coral);
+}
+
+.lf-entry-group:first-child {
+  margin-top: 0;
+}
+
+.lf-source-block {
+  display: grid;
+  gap: 5px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: rgba(231, 207, 159, 0.16);
+}
+
+.lf-source-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--teal-deep);
+  font-size: 0.76rem;
+}
+
+.lf-source-title .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.lf-source-list {
+  margin: 0;
+  padding-inline-start: 16px;
+  display: grid;
+  gap: 3px;
+  font-size: 0.72rem;
+  line-height: 1.7;
+}
+
+.lf-source-list a {
+  color: var(--teal-deep);
+}
+
+html[data-theme="night"] .lf-source-block {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.lf-jump {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+
+.lf-jump::-webkit-scrollbar {
+  display: none;
+}
+
+.lf-jump-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--teal-deep);
+  font-family: var(--font-body);
+  font-size: 0.74rem;
+  cursor: pointer;
+  box-shadow: var(--shadow-soft);
+}
+
+.lf-jump-chip:hover {
+  border-color: rgba(47, 107, 102, 0.34);
+}
+
+.lf-jump-chip .icon {
+  width: 14px;
+  height: 14px;
+}
