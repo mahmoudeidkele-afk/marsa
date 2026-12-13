@@ -633,14 +633,42 @@
         </header>
 
         ${configured() ? "" : `
-          <div class="chat-banner">
-            ${UI.icon("key")}
-            <div>
-              <strong>المساعد محتاج مفتاح من مزوّد خدمة.</strong>
-              <p>اختاري DeepSeek أو OpenAI أو Gemini، وحطي المفتاح في الإعدادات. المفتاح بيتخزن على جهازك بس.</p>
+          <section class="chat-setup" aria-labelledby="chat-setup-title">
+            <div class="chat-setup-head">
+              ${UI.icon("key")}
+              <div>
+                <strong id="chat-setup-title">المساعد محتاج مفتاح مجاني من جوجل — ٣ خطوات وبس.</strong>
+                <p>المفتاح بيتخزن على جهازك، ومش بيكلّف حاجة على الخطة المجانية.</p>
+              </div>
             </div>
-            <button class="btn btn-primary btn-sm" type="button" data-chat-settings>افتحي الإعدادات</button>
-          </div>
+            <ol class="chat-setup-steps">
+              <li>
+                <span class="chat-setup-num">١</span>
+                <div>
+                  <strong>افتحي صفحة المفاتيح</strong>
+                  <p><a class="chat-setup-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com/apikey</a></p>
+                </div>
+              </li>
+              <li>
+                <span class="chat-setup-num">٢</span>
+                <div>
+                  <strong>دخلي بحساب Google واعملي «Create API key»</strong>
+                  <p>أي حساب Google عادي بينفع، ومش محتاجة تفعّلي دفع.</p>
+                </div>
+              </li>
+              <li>
+                <span class="chat-setup-num">٣</span>
+                <div>
+                  <strong>انسخي المفتاح والصقيه هنا</strong>
+                  <p>من «الإعدادات» → المزوّد Gemini → مفتاح API. بيتخزن على جهازك بس.</p>
+                </div>
+              </li>
+            </ol>
+            <div class="chat-setup-actions">
+              <button class="btn btn-primary btn-sm" type="button" data-chat-settings>${UI.icon("settings")} افتحي الإعدادات</button>
+              <p class="chat-setup-note">${UI.icon("lock")} لو مش عايزة تعملي مفتاح، كل حاجة تانية في التطبيق شغالة من غيره. وأي رسالة بتبعتيها بتروح لجوجل وقت الطلب بس.</p>
+            </div>
+          </section>
         `}
 
         ${state.error ? `<div class="chat-error">${UI.icon("alert")} ${UI.escapeHTML(state.error)}</div>` : ""}
