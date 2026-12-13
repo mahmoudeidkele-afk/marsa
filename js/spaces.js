@@ -1304,6 +1304,17 @@
           </aside>
         </section>
 
+        <nav class="spaces-doors" aria-label="صفحات تانية في مَرْسَى">
+          <span class="spaces-doors-label">${UI.icon("compass")} كمان في مَرْسَى</span>
+          <div class="spaces-doors-grid">
+            <a class="spaces-door" href="#/life"><span>${UI.icon("shirt")}</span><strong>حياتي</strong><small>إطلالاتك، خلفيتك، فساتينك، منبهك</small></a>
+            <a class="spaces-door" href="#/daily"><span>${UI.icon("feather")}</span><strong>يومي</strong><small>مشترياتك، أدويتك، امتحاناتك</small></a>
+            <a class="spaces-door" href="#/you"><span>${UI.icon("heart")}</span><strong>حاجات تخصك</strong><small>ملاحظات ومساحات شخصية</small></a>
+            <a class="spaces-door" href="#/girls"><span>${UI.icon("venus")}</span><strong>ركن البنات</strong><small>الدورة، العناية، أمان</small></a>
+            <a class="spaces-door" href="#/chat"><span>${UI.icon("sparkles")}</span><strong>مساعد مَرْسَى</strong><small>أسئلة الدراسة والمراجعة</small></a>
+          </div>
+        </nav>
+
         <nav class="spaces-tabs" role="tablist" aria-label="مساحات مَرْسَى">
           ${TABS.map((tab) => `
             <button class="spaces-tab ${state.tab === tab.id ? "is-active" : ""}" type="button" role="tab" aria-selected="${state.tab === tab.id}" data-spaces-tab="${tab.id}" title="${escapeAttr(tab.full)}">

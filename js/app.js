@@ -26,34 +26,34 @@
   /* Every file keeps the exact URL it had in index.html, so the
      offline cache of sw.js still matches what we ask for. */
   const BUNDLES = {
-    home: ["js/home.js?v=3.9.7", "js/today.js?v=3.9.7"],
+    home: ["js/home.js?v=3.9.9", "js/today.js?v=3.9.9"],
     today: [
-      "js/today.js?v=3.9.7",
-      "js/wellbeing.js?v=3.9.7",
-      "js/finance.js?v=3.9.7",
-      "js/first-aid.js?v=3.9.7",
-      "js/safe-trip.js?v=3.9.7"
+      "js/today.js?v=3.9.9",
+      "js/wellbeing.js?v=3.9.9",
+      "js/finance.js?v=3.9.9",
+      "js/first-aid.js?v=3.9.9",
+      "js/safe-trip.js?v=3.9.9"
     ],
-    daily: ["js/daily.js?v=3.9.7"],
-    life: ["js/life.js?v=3.9.7"],
-    nursing: ["js/nursing.js?v=3.9.7"],
-    quran: ["js/quran.js?v=3.9.7"],
-    sea: ["js/sea.js?v=3.9.7"],
-    fashion: ["js/fashion.js?v=3.9.7", "js/fashion-studio.js?v=3.9.7"],
+    daily: ["js/daily.js?v=3.9.9"],
+    life: ["js/life.js?v=3.9.9"],
+    nursing: ["js/nursing.js?v=3.9.9"],
+    quran: ["js/quran.js?v=3.9.9"],
+    sea: ["js/sea.js?v=3.9.9"],
+    fashion: ["js/fashion.js?v=3.9.9", "js/fashion-studio.js?v=3.9.9"],
     spaces: [
-      "js/spaces.js?v=3.9.7",
-      "js/wellbeing.js?v=3.9.7",
-      "js/finance.js?v=3.9.7",
-      "js/first-aid.js?v=3.9.7",
-      "js/safe-trip.js?v=3.9.7",
-      "js/safety.js?v=3.9.7",
-      "js/productivity.js?v=3.9.7"
+      "js/spaces.js?v=3.9.9",
+      "js/wellbeing.js?v=3.9.9",
+      "js/finance.js?v=3.9.9",
+      "js/first-aid.js?v=3.9.9",
+      "js/safe-trip.js?v=3.9.9",
+      "js/safety.js?v=3.9.9",
+      "js/productivity.js?v=3.9.9"
     ],
-    you: ["js/you.js?v=3.9.7"],
-    girls: ["js/girls.js?v=3.9.7"],
-    chat: ["js/ai-chat.js?v=3.9.7"],
-    novels: ["js/novels.js?v=3.9.7"],
-    memorial: ["js/memorial.js?v=3.9.7"]
+    you: ["js/you.js?v=3.9.9"],
+    girls: ["js/girls.js?v=3.9.9"],
+    chat: ["js/ai-chat.js?v=3.9.9"],
+    novels: ["js/novels.js?v=3.9.9"],
+    memorial: ["js/memorial.js?v=3.9.9"]
   };
 
   const WARM_ORDER = ["nursing", "today", "quran"];

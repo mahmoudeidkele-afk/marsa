@@ -146,6 +146,10 @@
             <svg class="icon"><use href="#icon-note"></use></svg>
             <span>ملاحظة سريعة<small>اكتبي فكرة قبل ما تنساها</small></span>
           </button>
+          <a class="practical-btn practical-btn-life" href="#/life">
+            <svg class="icon"><use href="#icon-shirt"></use></svg>
+            <span>حياتي ويومي<small>إطلالاتك، منبهك، مشترياتك</small></span>
+          </a>
           <button class="practical-btn practical-btn-alert" type="button" data-emergency-open>
             <svg class="icon"><use href="#icon-first-aid"></use></svg>
             <span>طوارئ<small>أرقام وخطوات بسرعة</small></span>

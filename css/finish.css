@@ -840,3 +840,78 @@ body.has-install-card.install-compact .main {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- مداخل الصفحات التانية على الموبايل ---------- */
+
+.spaces-doors {
+  margin: 14px 0 0;
+  display: grid;
+  gap: 8px;
+}
+
+.spaces-doors-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.76rem;
+  color: var(--ink-soft);
+}
+
+.spaces-doors-label .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.spaces-doors-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.spaces-door {
+  display: grid;
+  gap: 2px;
+  padding: 11px 12px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: #fffdf8;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.spaces-door span {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: var(--teal-mist);
+  color: var(--teal-deep);
+  margin-bottom: 4px;
+}
+
+.spaces-door span .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.spaces-door strong {
+  font-size: 0.88rem;
+}
+
+.spaces-door small {
+  font-size: 0.7rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.practical-btn-life {
+  border-color: rgba(47, 115, 121, 0.28);
+  background: linear-gradient(150deg, #f4fbf8, #eaf5f1);
+}
+
+@media (min-width: 900px) {
+  .spaces-doors-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
