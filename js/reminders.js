@@ -126,11 +126,33 @@
     });
   }
 
+  function clockLabel(iso) {
+    const d = iso ? new Date(iso) : new Date();
+    if (Number.isNaN(d.getTime())) return "";
+    const h = d.getHours();
+    const m = String(d.getMinutes()).padStart(2, "0");
+    const suffix = h < 12 ? "ص" : "م";
+    const hour12 = h % 12 === 0 ? 12 : h % 12;
+    return `${hour12}:${m} ${suffix}`;
+  }
+
   async function notify(reminder) {
     const life = store();
     const UI = window.MarsaUI;
     const title = "مَرْسَى — تذكير";
     const body = reminder.title || "لديك تذكير صغير";
+
+    /* لو التطبيق مفتوح قدامها: ترن زي المنبه بدل إشعار بيمر */
+    if (document.visibilityState === "visible" && window.MarsaAlarm && window.MarsaAlarm.ring) {
+      try {
+        window.MarsaAlarm.ring({ label: reminder.title || "تذكير", time: clockLabel(reminder.at) });
+      } catch (error) {
+        if (UI) UI.toast(body, "info");
+      }
+      if (life) life.markReminderFired(reminder.id);
+      return;
+    }
+
     try {
       if ("Notification" in window && Notification.permission === "granted") {
         const registration = "serviceWorker" in navigator ? await navigator.serviceWorker.ready.catch(() => null) : null;

@@ -217,6 +217,7 @@
     remove: remove,
     requestPermission: requestPermission,
     permission: permission,
+    ring: showRinging,
     test: function (id) {
       const alarm = load().find((item) => item.id === id) || { label: "تجربة المنبه", time: "الآن" };
       showRinging(alarm);
