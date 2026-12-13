@@ -4,7 +4,7 @@
    غير نت. الملفات الصوتية الخارجية مش بتتخزن (بتتسمع من النت).
    غيّر VERSION لو غيّرت أي ملف عشان التحديث ينزل للناس.
    ============================================================ */
-const VERSION = "3.9.3";
+const VERSION = "3.9.7";
 const CACHE = "marsa-shell-" + VERSION;
 
 const PRECACHE = [
@@ -70,6 +70,7 @@ const PRECACHE = [
   "./js/daily.js",
   "./js/data.js",
   "./js/decor.js",
+  "./js/emergency.js",
   "./js/fashion-studio.js",
   "./js/fashion.js",
   "./js/finance.js",
@@ -152,7 +153,7 @@ self.addEventListener("fetch", (event) => {
   }
 
   event.respondWith(
-    caches.match(request).then((hit) => {
+    caches.match(request).then((hit) => hit || caches.match(request, { ignoreSearch: true })).then((hit) => {
       if (hit) {
         fetch(request)
           .then((response) => {

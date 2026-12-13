@@ -490,7 +490,7 @@
             <p>كلها تعمل دون إنترنت، وتبقى على هذا الجهاز.</p>
           </div>
           <div class="today-safety-actions">
-            <a class="btn btn-soft btn-sm" href="#/spaces?tab=safety">${UI.icon("first-aid")} الطوارئ والإسعاف</a>
+            <button class="btn btn-soft btn-sm" type="button" data-emergency-open>${UI.icon("first-aid")} طوارئ</button>
             <button class="btn btn-ghost btn-sm" type="button" data-medical-open>${UI.icon("heart-pulse")} بطاقة الطوارئ</button>
             <button class="btn btn-ghost btn-sm" type="button" data-first-aid-open>${UI.icon("book")} إسعافات أولية</button>
           </div>

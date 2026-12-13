@@ -658,3 +658,185 @@ body.has-install-card.install-compact .main {
   line-height: 1.6;
   color: var(--ink-soft);
 }
+
+/* ---------- شيت الطوارئ ---------- */
+
+.emergency-sheet {
+  display: grid;
+  gap: 12px;
+}
+
+.emergency-warning {
+  margin: 0;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: #7a3b2a;
+  background: #fdeee6;
+  border: 1px solid #f3d3c4;
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+
+.emergency-warning .icon {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  margin-top: 3px;
+}
+
+.emergency-primary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.emergency-call {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: #fffdf8;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.emergency-call.is-big {
+  background: linear-gradient(150deg, #fff6f1, #fdece3);
+  border-color: #f0d5c6;
+}
+
+.emergency-call-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: #fff;
+  color: #a8452c;
+  flex: 0 0 auto;
+}
+
+.emergency-call-icon .icon {
+  width: 19px;
+  height: 19px;
+}
+
+.emergency-call-copy {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.emergency-call-copy strong {
+  font-size: 0.82rem;
+  color: var(--ink);
+}
+
+.emergency-call-copy b {
+  font-size: 1.15rem;
+  letter-spacing: 0.04em;
+  color: #a8452c;
+}
+
+.emergency-call-copy small {
+  font-size: 0.68rem;
+  color: var(--ink-soft);
+}
+
+.emergency-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.emergency-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #fffdf8;
+  font-size: 0.76rem;
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+
+.emergency-chip b {
+  color: var(--teal-deep);
+}
+
+.emergency-sub {
+  margin: 6px 0 0;
+  font-size: 0.92rem;
+  color: var(--ink);
+}
+
+.emergency-topics {
+  display: grid;
+  gap: 8px;
+}
+
+.emergency-topic {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: right;
+  padding: 11px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: #fffdf8;
+  font: inherit;
+  cursor: pointer;
+}
+
+.emergency-topic-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: var(--teal-mist);
+  color: var(--teal-deep);
+  flex: 0 0 auto;
+}
+
+.emergency-topic strong {
+  display: block;
+  font-size: 0.88rem;
+  color: var(--ink);
+}
+
+.emergency-topic small {
+  display: block;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.emergency-source {
+  margin: 0;
+  font-size: 0.7rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.practical-btn-alert {
+  border-color: #f0d5c6;
+  background: linear-gradient(150deg, #fff8f4, #fdece3);
+}
+
+.practical-btn-alert .icon {
+  color: #a8452c;
+}
+
+@media (max-width: 380px) {
+  .emergency-primary {
+    grid-template-columns: 1fr;
+  }
+}
