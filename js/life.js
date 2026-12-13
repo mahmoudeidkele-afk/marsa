@@ -100,7 +100,10 @@
 
   /* ---------------- الحفظ ---------------- */
 
-  const MARRIAGE_DATA = window.MARSA_MARRIAGE || {};
+  /* نقراها وقت الحاجة، مش وقت التحميل — عشان ترتيب السكربتات ما يفرقش */
+  function MD() {
+    return window.MARSA_MARRIAGE || {};
+  }
 
   function makeItems(list, prefix) {
     return (list || []).map((text) => ({ id: uid(prefix || "mi"), text: String(text), done: false }));
@@ -108,22 +111,22 @@
 
   function defaultMarriage() {
     const homeItems = [];
-    (MARRIAGE_DATA.home || []).forEach((group) => {
+    (MD().home || []).forEach((group) => {
       (group.items || []).forEach((text) => homeItems.push(text));
     });
     return {
       marriedUnlocked: false,
       parts: {
-        steps: { items: makeItems(MARRIAGE_DATA.steps), notes: "" },
+        steps: { items: makeItems(MD().steps), notes: "" },
         questions: { items: [], notes: "" },
         rights: { notes: "" },
         budget: {
-          items: (MARRIAGE_DATA.budget || []).map((row) => ({ id: uid("mb"), label: row.label, estimate: "", actual: "" })),
+          items: (MD().budget || []).map((row) => ({ id: uid("mb"), label: row.label, estimate: "", actual: "" })),
           notes: ""
         },
-        bride: { items: makeItems(MARRIAGE_DATA.bride), notes: "" },
+        bride: { items: makeItems(MD().bride), notes: "" },
         home: { items: makeItems(homeItems), notes: "" },
-        papers: { items: makeItems(MARRIAGE_DATA.papers), notes: "" },
+        papers: { items: makeItems(MD().papers), notes: "" },
         married: { notes: "", read: {} }
       }
     };
@@ -575,7 +578,7 @@
 
   function questionsPartHTML() {
     const part = marriagePart("questions");
-    const groups = (MARRIAGE_DATA.questions || [])
+    const groups = (MD().questions || [])
       .map(
         (group) => `
         <div class="lf-qgroup">
@@ -620,7 +623,7 @@
       title: "حقوق وواجبات",
       intro: "أساسيات الاتفاق بين اتنين بالغين: احترام، وضوح، وحدود.",
       body: `<div class="lf-entries">
-        ${(MARRIAGE_DATA.rights || [])
+        ${(MD().rights || [])
           .map(
             (entry) => `<div class="lf-entry"><h4>${esc(entry.title)}</h4><p>${esc(entry.text)}</p></div>`
           )
@@ -679,7 +682,7 @@
 
   function marriedPartHTML() {
     const unlocked = Boolean(state.marriage.marriedUnlocked);
-    const entries = MARRIAGE_DATA.married || [];
+    const entries = MD().married || [];
     if (!unlocked) {
       return partShell("married", {
         icon: "heart",
@@ -722,17 +725,17 @@
             )
             .join("")}
         </div>
-        ${MARRIAGE_DATA.anatomy
+        ${MD().anatomy
           ? `<div class="lf-anatomy">
-              <span class="lf-anatomy-label">${UI.icon("book")} ${esc(MARRIAGE_DATA.anatomy.label)}</span>
-              <p>${esc(MARRIAGE_DATA.anatomy.note)}</p>
-              <a class="btn btn-soft btn-sm" href="${attr(MARRIAGE_DATA.anatomy.url)}" target="_blank" rel="noopener">${UI.icon("external")} افتحي الشرح</a>
+              <span class="lf-anatomy-label">${UI.icon("book")} ${esc(MD().anatomy.label)}</span>
+              <p>${esc(MD().anatomy.note)}</p>
+              <a class="btn btn-soft btn-sm" href="${attr(MD().anatomy.url)}" target="_blank" rel="noopener">${UI.icon("external")} افتحي الشرح</a>
             </div>`
           : ""}
         <div class="lf-source-block">
           <span class="lf-source-title">${UI.icon("file-text")} المصادر (كلها صفحات طبية حقيقية)</span>
           <ul class="lf-source-list">
-            ${(MARRIAGE_DATA.sources || [])
+            ${(MD().sources || [])
               .map(
                 (source) =>
                   `<li><a href="${attr(source.url)}" target="_blank" rel="noopener">${esc(source.label)}</a></li>`
