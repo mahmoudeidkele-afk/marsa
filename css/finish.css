@@ -479,3 +479,51 @@ body.has-install-card.install-compact .main {
     background: rgba(18, 26, 30, 0.97);
   }
 }
+
+/* ---------- إضافة سريعة ---------- */
+
+.qa-types {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.qa-type {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 9px 4px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: #fffdf8;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+  min-height: 58px;
+}
+
+.qa-type .icon {
+  width: 17px;
+  height: 17px;
+}
+
+.qa-type.is-active {
+  border-color: var(--teal);
+  background: var(--teal-mist);
+  color: var(--teal-deep);
+  font-weight: 600;
+}
+
+.qa-form {
+  display: grid;
+  gap: 12px;
+}
+
+@media (max-width: 380px) {
+  .qa-type {
+    font-size: 0.72rem;
+    padding: 8px 2px;
+  }
+}
