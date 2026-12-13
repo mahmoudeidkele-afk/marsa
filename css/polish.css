@@ -577,6 +577,18 @@ img {
   outline: none;
 }
 
+/* إطار الحقل بيتلوّن هو، مش مربع تاني جوه المربع */
+.search-input:focus,
+.search-input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.search-field:focus-within {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(127, 202, 194, 0.18);
+}
+
 .search-input::-webkit-search-cancel-button {
   display: none;
 }
@@ -1057,4 +1069,16 @@ img.img-failed + *, .img-failed { }
 }
 @media (hover: none) {
   .card:hover, .quick-tile:hover { transform: none; }
+}
+
+
+/* ============================================================
+   عناوين الهيرو بتاخد عرض عمودها
+   align-items: flex-start مع text-wrap: balance كانوا بيضغطوا
+   العنوان في عمود ضيّق (٧٤ بكسل في «الموضة») فنزل كلمة في كل سطر.
+   ============================================================ */
+[class$="-hero-copy"] h1,
+[class$="-hero-copy"] .hero-title,
+.hero-copy h1 {
+  width: 100%;
 }

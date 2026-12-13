@@ -26,40 +26,44 @@
   /* Every file keeps the exact URL it had in index.html, so the
      offline cache of sw.js still matches what we ask for. */
   const BUNDLES = {
-    home: ["js/home.js?v=3.9.9", "js/today.js?v=3.9.9"],
+    home: ["js/home.js?v=4.0.0", "js/today.js?v=4.0.0"],
     today: [
-      "js/today.js?v=3.9.9",
-      "js/wellbeing.js?v=3.9.9",
-      "js/finance.js?v=3.9.9",
-      "js/first-aid.js?v=3.9.9",
-      "js/safe-trip.js?v=3.9.9"
+      "js/today.js?v=4.0.0",
+      "js/wellbeing.js?v=4.0.0",
+      "js/finance.js?v=4.0.0",
+      "js/first-aid.js?v=4.0.0",
+      "js/safe-trip.js?v=4.0.0"
     ],
-    daily: ["js/daily.js?v=3.9.9"],
-    life: ["js/life.js?v=3.9.9"],
-    nursing: ["js/nursing.js?v=3.9.9"],
-    quran: ["js/quran.js?v=3.9.9"],
-    sea: ["js/sea.js?v=3.9.9"],
-    fashion: ["js/fashion.js?v=3.9.9", "js/fashion-studio.js?v=3.9.9"],
+    daily: ["js/daily.js?v=4.0.0"],
+    life: ["js/life.js?v=4.0.0"],
+    nursing: ["js/nursing.js?v=4.0.0"],
+    quran: ["js/quran.js?v=4.0.0"],
+    sea: ["js/sea.js?v=4.0.0"],
+    fashion: ["js/fashion.js?v=4.0.0", "js/fashion-studio.js?v=4.0.0"],
     spaces: [
-      "js/spaces.js?v=3.9.9",
-      "js/wellbeing.js?v=3.9.9",
-      "js/finance.js?v=3.9.9",
-      "js/first-aid.js?v=3.9.9",
-      "js/safe-trip.js?v=3.9.9",
-      "js/safety.js?v=3.9.9",
-      "js/productivity.js?v=3.9.9"
+      "js/spaces.js?v=4.0.0",
+      "js/wellbeing.js?v=4.0.0",
+      "js/finance.js?v=4.0.0",
+      "js/first-aid.js?v=4.0.0",
+      "js/safe-trip.js?v=4.0.0",
+      "js/safety.js?v=4.0.0",
+      "js/productivity.js?v=4.0.0"
     ],
-    you: ["js/you.js?v=3.9.9"],
-    girls: ["js/girls.js?v=3.9.9"],
-    chat: ["js/ai-chat.js?v=3.9.9"],
-    novels: ["js/novels.js?v=3.9.9"],
-    memorial: ["js/memorial.js?v=3.9.9"]
+    you: ["js/you.js?v=4.0.0"],
+    girls: ["js/girls.js?v=4.0.0"],
+    chat: ["js/ai-chat.js?v=4.0.0"],
+    novels: ["js/novels.js?v=4.0.0"],
+    memorial: ["js/memorial.js?v=4.0.0"]
   };
 
   const WARM_ORDER = ["nursing", "today", "quran"];
 
   let currentRoute = null;
   let isBooting = true;
+  /* موضع السكرول لكل صفحة: لما ترجعي لصفحة بزرار الرجوع بتلاقي مكانك،
+     ولما تفتحيها من الشريط بتبدأي من فوق. */
+  const scrollMemo = {};
+  let backNav = false;
   let renderToken = 0;
   const afterRender = [];
   const scriptPromises = new Map();
@@ -203,6 +207,7 @@
   }
 
   function paintRoute(route, opts) {
+    if (currentRoute && currentRoute !== route) scrollMemo[currentRoute] = window.scrollY;
     const page = window.MarsaPages[route] || window.MarsaPages.home;
     const root = document.getElementById("view-root");
     if (!root || !page) return;
@@ -230,7 +235,16 @@
 
       const shouldScroll = opts.scroll !== false && (!isBooting && route !== currentRoute);
       if (shouldScroll) {
-        window.MarsaUI.scrollToTop("auto");
+        const restore = backNav ? scrollMemo[route] : null;
+        backNav = false;
+        if (typeof restore === "number" && restore > 40) {
+          window.MarsaUI.scrollToTop("auto");
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => window.scrollTo({ top: restore, behavior: "auto" }));
+          });
+        } else {
+          window.MarsaUI.scrollToTop("auto");
+        }
       }
       currentRoute = route;
       isBooting = false;
@@ -688,13 +702,66 @@
     setInterval(tickPrayerCountdowns, 30000);
     warmBundles();
 
+    window.addEventListener("popstate", () => {
+      backNav = true;
+    });
+
     if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("sw.js").catch((error) => {
-          console.info("Marsa service worker was not registered.", error);
-        });
+        navigator.serviceWorker
+          .register("sw.js")
+          .then(watchUpdate)
+          .catch((error) => {
+            console.info("Marsa service worker was not registered.", error);
+          });
       });
     }
+  }
+
+  /* لما ينزل إصدار جديد: التطبيق بيفضل شغال زي ما هو، وبنعرض سطر
+     صغير تقدر تدوس عليه تحديث. قبل كده الإصدار الجديد كان بياخد مكانه
+     على طول في نص الاستخدام. */
+  function updateBanner() {
+    let banner = document.getElementById("marsa-update");
+    if (banner) return banner;
+    banner = document.createElement("button");
+    banner.id = "marsa-update";
+    banner.type = "button";
+    banner.className = "marsa-update";
+    banner.innerHTML = `<span>في تحديث جديد لمَرْسَى</span><strong>تحديث</strong>`;
+    document.body.appendChild(banner);
+    requestAnimationFrame(() => banner.classList.add("is-on"));
+    return banner;
+  }
+
+  function watchUpdate(registration) {
+    if (!registration) return;
+    const offer = (worker) => {
+      if (!worker || !navigator.serviceWorker.controller) return;
+      const banner = updateBanner();
+      banner.addEventListener(
+        "click",
+        () => {
+          banner.remove();
+          worker.postMessage({ type: "marsa-skip-waiting" });
+          let reloaded = false;
+          navigator.serviceWorker.addEventListener("controllerchange", () => {
+            if (reloaded) return;
+            reloaded = true;
+            location.reload();
+          });
+        },
+        { once: true }
+      );
+    };
+    if (registration.waiting) offer(registration.waiting);
+    registration.addEventListener("updatefound", () => {
+      const worker = registration.installing;
+      if (!worker) return;
+      worker.addEventListener("statechange", () => {
+        if (worker.state === "installed") offer(worker);
+      });
+    });
   }
 
   window.MarsaApp = {

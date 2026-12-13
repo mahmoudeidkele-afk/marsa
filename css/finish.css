@@ -141,10 +141,22 @@ h3 {
 
 /* ---------- كارت التثبيت ---------- */
 
+/* الكارت بقى جوه الصفحة (مش طاير فوقها): قبل كده كان fixed وبيغطّي
+   نص الصفحة في كل فتحة. */
+.install-slot {
+  width: 100%;
+  max-width: 1250px;
+  margin-inline: auto;
+  padding-inline: 12px;
+}
+
+.install-slot:empty {
+  display: none;
+}
+
 .marsa-install {
-  position: fixed;
-  inset-inline: 12px;
-  bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  position: static;
+  margin: 10px auto 0;
   z-index: 60;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -158,7 +170,6 @@ h3 {
   backdrop-filter: blur(8px);
   animation: marsaPageIn 0.3s ease both;
   max-width: 520px;
-  margin-inline: auto;
 }
 
 .marsa-install-icon {
@@ -414,8 +425,7 @@ body.has-install-card .main {
   border-radius: 999px;
   width: max-content;
   max-width: calc(100vw - 24px);
-  margin-inline: auto;
-  inset-inline: 0;
+  margin: 8px auto 0;
 }
 
 .marsa-install-line {
@@ -451,9 +461,7 @@ body.has-install-card .main {
   background: var(--teal-mist);
 }
 
-body.has-install-card.install-compact .main {
-  padding-bottom: calc(136px + env(safe-area-inset-bottom, 0px));
-}
+
 
 /* ---------- أداء: ما ترسمهوش غير لما يبان ---------- */
 
@@ -914,4 +922,56 @@ body.has-install-card.install-compact .main {
   .spaces-doors-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+}
+
+
+/* ---------- سطر التحديث ---------- */
+
+.marsa-update {
+  position: fixed;
+  inset-inline: 0;
+  bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  z-index: 68;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  margin-inline: auto;
+  padding: 9px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: rgba(253, 251, 246, 0.97);
+  color: var(--teal-deep);
+  font: inherit;
+  font-size: 0.78rem;
+  box-shadow: 0 14px 34px rgba(33, 52, 50, 0.18);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.marsa-update.is-on {
+  opacity: 1;
+  transform: none;
+}
+
+.marsa-update strong {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--teal-deep);
+  color: #fdfbf6;
+  font-size: 0.72rem;
+}
+
+html[data-theme="night"] .marsa-update {
+  background: rgba(24, 35, 40, 0.97);
+  color: var(--teal-deep);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme="night"] .marsa-update strong {
+  background: var(--teal);
+  color: #10201f;
 }

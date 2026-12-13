@@ -44,6 +44,12 @@
     return /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && "ontouchend" in document);
   }
 
+  /* الكارت بيقعد في أول المحتوى، مش طاير فوقه: قبل كده كان fixed
+     وبيغطّي نص الصفحة في كل مرة تفتح فيها التطبيق. */
+  function slot() {
+    return document.getElementById("install-slot") || document.body;
+  }
+
   function removeCard() {
     window.clearTimeout(collapseTimer);
     if (card && card.parentNode) card.parentNode.removeChild(card);
@@ -52,7 +58,8 @@
     document.body.classList.remove("install-compact");
   }
 
-  /* بعد ما تظهر كاملة مرة، بتصغر لسطر واحد هادي — وما بتغطّيش محتوى مفيش طريقة تسحبي له */
+  /* بعد ما تظهر كاملة مرة، بتصغر لسطر واحد هادي جوه الصفحة نفسها —
+     مفيش حاجة طايرة فوق المحتوى. */
   function collapseCard() {
     if (!card) return;
     card.classList.add("is-compact");
@@ -114,7 +121,7 @@
         <button class="btn btn-ghost btn-sm" type="button" data-marsa-install-later>بعدين</button>
       </div>
     `;
-    document.body.appendChild(card);
+    slot().appendChild(card);
     document.body.classList.add("has-install-card");
 
     const later = card.querySelector("[data-marsa-install-later]");

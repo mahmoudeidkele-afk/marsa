@@ -767,6 +767,22 @@
       }));
     }
 
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || "").split(",")[1] || "");
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    function base64ToBlob(data, mime) {
+      const binary = atob(String(data || ""));
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+      return new Blob([bytes], { type: mime || "audio/webm" });
+    }
+
     return {
       put(id, blob) {
         return withStore("readwrite", (store) => store.put(blob, id));
@@ -776,6 +792,34 @@
       },
       remove(id) {
         return withStore("readwrite", (store) => store.delete(id));
+      },
+      keys() {
+        return withStore("readonly", (store) => store.getAllKeys()).then((list) => list || []);
+      },
+      /* التسجيلات الصوتية بتطلع في النسخة الاحتياطية زي أي حاجة تانية */
+      async exportAll() {
+        const ids = await this.keys();
+        const out = [];
+        for (const id of ids) {
+          const blob = await this.get(id);
+          if (!blob) continue;
+          out.push({ id: id, mime: blob.type || "audio/webm", data: await blobToBase64(blob) });
+        }
+        return out;
+      },
+      async importAll(items) {
+        const rows = Array.isArray(items) ? items : [];
+        let added = 0;
+        for (const row of rows) {
+          if (!row || !row.id || !row.data) continue;
+          try {
+            await this.put(row.id, base64ToBlob(row.data, row.mime));
+            added += 1;
+          } catch (error) {
+            /* مقطع واحد بايظ ما يوقفش الباقي */
+          }
+        }
+        return added;
       }
     };
   })();

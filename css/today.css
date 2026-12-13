@@ -1582,3 +1582,22 @@
     margin-inline-start: 0;
   }
 }
+
+/* ---------- الوضع الليلي ----------
+   الهيرو كانت خلفيته فاتحة ثابتة والنص بياخد --teal-darkest اللي بقى
+   فاتح في الليل، فالعنوان كان شبه مش باين. */
+
+html[data-theme="night"] .today-head {
+  border-color: var(--line);
+  background:
+    radial-gradient(circle at 90% 12%, rgba(88, 145, 147, 0.3), transparent 44%),
+    linear-gradient(135deg, #17262a, #1c2a2e);
+}
+
+html[data-theme="night"] .today-head h1 {
+  color: var(--ink);
+}
+
+html[data-theme="night"] .today-head p {
+  color: var(--ink-soft);
+}

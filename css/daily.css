@@ -547,7 +547,8 @@ html[data-theme="night"] .dy-hero h1 {
 }
 
 html[data-theme="night"] .dy-hero-line {
-  color: var(--gold-soft) !important;
+  /* --gold-soft في الوضع الليلي لون خلفية غامق، والنص بيه كان شبه مش باين */
+  color: var(--gold) !important;
 }
 
 html[data-theme="night"] .dy-row,

@@ -85,7 +85,7 @@
     const dateLabel = UI.formatDate(now, { weekday: "long", day: "numeric", month: "long" });
     const memoryDua = "اللَّهُمَّ اغْفِرْ لَهَا وَارْحَمْهَا، وَاجْعَلْ قَبْرَهَا رَوْضَةً مِنْ رِيَاضِ الْجَنَّةِ";
     const heroImage = Store.state.heroImage || "assets/images/sea-beach.jpg";
-    const greetingHTML = `${UI.escapeHTML(greeting.line)}<span class="hero-name" data-profile="owner"></span>`;
+    const greetingHTML = `${UI.escapeHTML(greeting.line)} <span class="hero-name" data-profile="owner"></span>`;
     const taskPreview = tasks.slice(0, 4);
 
     return `

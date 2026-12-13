@@ -241,3 +241,26 @@ html[data-theme="night"] .welcome-card {
     min-height: 84px;
   }
 }
+
+/* ============================================================
+   Tablet dock clearance — this file loads last, so these win
+   ============================================================ */
+@media (min-width: 700px) and (max-width: 1024px) {
+  html body .main {
+    padding-bottom: calc(150px + env(safe-area-inset-bottom));
+  }
+
+  html body #view-root {
+    padding-bottom: 110px;
+  }
+}
+
+@media (min-width: 900px) and (max-width: 1024px) and (orientation: landscape) {
+  html body .main {
+    padding-bottom: calc(190px + env(safe-area-inset-bottom));
+  }
+
+  html body #view-root {
+    padding-bottom: 150px;
+  }
+}

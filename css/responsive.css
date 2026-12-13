@@ -3838,3 +3838,150 @@
     min-height: 76px;
   }
 }
+
+/* ============================================================
+   تابلت — من ٧٠٠ لـ١٠٢٤ بكسل
+   الشكل كان شكل موبايل متمدّد: شريط سفلي بعرض الشاشة كلها،
+   والهيرو عمودين ضيّقين فالعنوان بيتلخبط. هنا بقى شكل تابلت.
+   ============================================================ */
+
+@media (min-width: 700px) and (max-width: 1024px) {
+  .main {
+    max-width: 860px;
+    padding-inline: 30px;
+    /* keeps the last row of every page clear of the floating dock */
+    padding-bottom: calc(150px + env(safe-area-inset-bottom));
+  }
+
+  .home-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    min-height: 0;
+    padding: 28px 30px 22px;
+  }
+
+  .home-hero h1 {
+    font-size: clamp(36px, 4.4vw, 46px);
+  }
+
+  .hero-topline {
+    margin-bottom: 16px;
+  }
+
+  .hero-copy {
+    max-width: 640px;
+  }
+
+  .hero-intro {
+    max-width: 54ch;
+  }
+
+  .hero-scene {
+    min-height: 250px;
+  }
+
+  .hero-photo-frame {
+    height: 240px;
+  }
+
+  body .bottom-nav {
+    right: auto;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(560px, calc(100vw - 48px));
+    height: 70px;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    padding: 6px 10px;
+    border-radius: 24px;
+    grid-template-columns: repeat(5, 1fr);
+  }
+
+  body .bottom-nav a > span {
+    width: 38px;
+    height: 34px;
+  }
+
+  body .bottom-nav a .icon {
+    width: 21px;
+    height: 21px;
+  }
+
+  body .bottom-nav a small {
+    font-size: 0.66rem;
+  }
+
+  .mobile-header {
+    padding-inline: 26px;
+    gap: 18px;
+  }
+
+  .mobile-header-actions {
+    gap: 12px;
+  }
+
+  .mobile-icon-btn {
+    width: 40px;
+    height: 40px;
+    flex-basis: 40px;
+  }
+
+  .page-width > p,
+  .page > p {
+    max-width: 70ch;
+  }
+
+  .modal-panel {
+    width: min(680px, 100%);
+  }
+}
+
+/* Tablet in landscape: use the width instead of stacking a portrait layout */
+@media (min-width: 900px) and (max-width: 1024px) and (orientation: landscape) {
+  .main {
+    max-width: 1000px;
+    padding-inline: 34px;
+    padding-bottom: calc(190px + env(safe-area-inset-bottom));
+  }
+
+  .home-hero {
+    grid-template-columns: minmax(0, 1.02fr) minmax(300px, 0.98fr);
+    align-items: center;
+    gap: 26px;
+    min-height: 440px;
+    padding: 30px 34px;
+  }
+
+  .home-hero h1 {
+    font-size: clamp(32px, 3.6vw, 44px);
+  }
+
+  .hero-copy {
+    max-width: none;
+  }
+
+  .hero-intro {
+    max-width: 44ch;
+  }
+
+  .hero-scene {
+    min-height: 300px;
+  }
+
+  .hero-photo-frame {
+    height: 330px;
+  }
+
+  .hero-orbit-one,
+  .hero-orbit-two {
+    display: block;
+  }
+
+  .hero-float-sea {
+    right: 2%;
+  }
+
+  .page-width > p,
+  .page > p {
+    max-width: 76ch;
+  }
+}
